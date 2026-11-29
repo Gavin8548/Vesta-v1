@@ -1,0 +1,127 @@
+[10-27]17:56:19.966[T364][wWinMain] ------------------------------------------------
+[10-27]17:56:19.966[T364][wWinMain] ---------------Launcher start-------------------
+[10-27]17:56:19.966[T364][wWinMain] ------------------------------------------------
+[10-27]17:56:20.21[T364][wWinMain] runningACLOSCount=0, runningLauncherCount=1
+[10-27]17:56:20.21[T364][AclosConfig::InitGopenid] InitGopenid: worker thread launched
+[10-27]17:56:20.22[T368][AclosConfig::InitGopenid::<lambda_1>::operator ()] InitGopenid: worker thread started
+[10-27]17:56:20.22[T368][AclosConfig::ExtractGopenidFromLog] ExtractGopenidFromLog: CreateFileW failed, path=C:\users\guanxiaoqi\AppData\Roaming\ACLOS\logs\main.log, err=2
+[10-27]17:56:20.23[T368][AclosConfig::InitGopenid::<lambda_1>::operator ()] InitGopenid: failed to get gopenid
+[10-27]17:56:21.679[T364][HttpUtils::HttpGet] url=https://api.val.qq.com/go/agame/resource/kv?key=enable_update_channels, curl_code=0
+[10-27]17:56:21.679[T372][HttpUtils::HttpPost] HttpUtils::HttpPost: CURLcode=0 url=https://api.val.qq.com/go/aclos-common/report/otheve body={"A2":"","eventCode":"LAUNCHER_INIT_INFO","mapValue":{"launcher_channel_id":"0","launcher_version":"1.0.2609.1"}}
+[10-27]17:56:21.680[T364][AclosUpdateChecker::CheckChannelUpdateEnabled::<lambda_1>::operator ()] get channel update config response={"channels":["0","1","2","4","5","6","7","8","9","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","36","37","38","39","40","41","43","44","44","45","47","48","49","50","51","52","53","55","56","57","58"]}
+[10-27]17:56:21.680[T372][HttpUtils::ReportEventToBeacon::<lambda_1>::operator ()] [LAUNCHER_INIT_INFO]report succeeded:request={"A2":"","eventCode":"LAUNCHER_INIT_INFO","mapValue":{"launcher_channel_id":"0","launcher_version":"1.0.2609.1"}}, response={"result":0,"msg":"","err_msg":"","req_id":"57883721-19b7-4d7a-ad9b-a36817c71003"}
+[10-27]17:56:23.62[T364][HttpUtils::HttpGet] url=https://api.val.qq.com/go/agame/resource/kv?key=launcher_check_os_cfg, curl_code=0
+[10-27]17:56:23.63[T364][AclosUpdateChecker::CheckOSUpdateEnabled::<lambda_1>::operator ()] get os check config response={"launcher_check_os_switch":0}
+[10-27]17:56:23.67[T364][AclosUpdateChecker::CheckOSUpdateEnabled::<lambda_1>::operator ()] os check switch=0, needCheckOS=0
+[10-27]17:56:23.68[T364][AclosUpdateChecker::CheckUpdate] channel=0 is need check update
+[10-27]17:56:23.68[T364][AclosUpdateChecker::CheckUpdateInternal] url=https://api.val.qq.com/go/aclos/cfg/update/config?base_ver=2.17.3&curr_ver=2.17.3&source=1
+[10-27]17:56:24.375[T364][HttpUtils::HttpGet] url=https://api.val.qq.com/go/aclos/cfg/update/config?base_ver=2.17.3&curr_ver=2.17.3&source=1, curl_code=0
+[10-27]17:56:24.376[T364][AclosUpdateChecker::CheckUpdateInternal::<lambda_1>::operator ()] response={"result":0,"msg":"","err_msg":"","req_id":"c221e51c-a8f5-4124-ab76-ab32eed2f7b7","data":{"type":1,"is_silent":1}}
+[10-27]17:56:24.377[T364][AclosUpdateChecker::CheckUpdateInternal::<lambda_1>::operator ()] no update required, return type=1(required type=3)
+[10-27]17:56:26.682[T364][HttpUtils::HttpGet] url=https://api.val.qq.com/go/agame/resource/kv?key=launcher_check_ignore_cfg, curl_code=0
+[10-27]17:56:26.684[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] get check config response={"check_ignores":["estv_config.json","Cross\\Apps\\AppList.cfg","Cross\\cut\\","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\AntiCheatExpert\\InGame\\x64\\ACE-DRV64.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\AntiCheatExpert\\InGame\\x64\\ACE-Safe.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\AntiCheatExpert\\InGame\\x64\\ACE-Trace.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\msvcp140.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\PolicyProbe.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\TASChannel.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\TASEdit.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\TASLogin64.exe","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\TASLogin64Base.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\vcruntime140.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\vcruntime140_1.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\@tencent\\tencent-games-api\\build\\Release\\TasBridge64.dll","Launcher\\resources\\app.asar.unpacked\\node_modules\\bugly-minidump\\gb\\NEWS"],"all_ignores":[""]}
+[10-27]17:56:26.691[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check filename: estv_config.json
+[10-27]17:56:26.691[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Cross\Apps\AppList.cfg
+[10-27]17:56:26.692[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path prefix: Cross\cut\
+[10-27]17:56:26.692[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\AntiCheatExpert\InGame\x64\ACE-DRV64.dll
+[10-27]17:56:26.692[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\AntiCheatExpert\InGame\x64\ACE-Safe.dll
+[10-27]17:56:26.693[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\AntiCheatExpert\InGame\x64\ACE-Trace.dll
+[10-27]17:56:26.693[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\msvcp140.dll
+[10-27]17:56:26.693[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\PolicyProbe.dll
+[10-27]17:56:26.693[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\TASChannel.dll
+[10-27]17:56:26.694[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\TASEdit.dll
+[10-27]17:56:26.694[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\TASLogin64.exe
+[10-27]17:56:26.694[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\TASLogin64Base.dll
+[10-27]17:56:26.694[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\vcruntime140.dll
+[10-27]17:56:26.694[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\vcruntime140_1.dll
+[10-27]17:56:26.695[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\TasBridge64.dll
+[10-27]17:56:26.695[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] added check path: Launcher\resources\app.asar.unpacked\node_modules\bugly-minidump\gb\NEWS
+[10-27]17:56:26.696[T364][AclosUpdateWorker::LoadCheckConfigFromServer::<lambda_1>::operator ()] load check config from server success, total ignores=16
+[10-27]17:56:26.697[T364][wWinMain] isNextVersionReady=0, updateType=0, updateMethod=0
+[10-27]17:56:26.698[T364][AclosUpdateWorker::CheckPackageIntegrity] start checking package integrity for version: 2.17.3.509, forceUseHash: 0
+[10-27]17:56:26.700[T364][AclosUpdateWorker::LoadChunkConfig] local chunk config not exists, downloading from CDN
+[10-27]17:56:26.700[T364][AclosUpdateWorker::LoadChunkConfig] start download chunk config, targetVer=2.17.3.509, url=https://down.val.qq.com/aclos/release/2.17.3.509/file_chunks_config.json
+[10-27]17:56:31.793[T364][AclosUpdateWorker::LoadChunkConfigToMemory] load full config success, files count=1035, file_version=2.17.3.509
+[10-27]17:56:31.793[T364][AclosUpdateWorker::LoadTimestampConfig] start loading timestamp config for version: 2.17.3.509
+[10-27]17:56:31.794[T364][AclosUpdateWorker::LoadTimestampConfig] encrypted timestamp config file not found: C:\users\guanxiaoqi\AppData\Roaming\ACLOS\Fixs\fulltimestamp_2.17.3.509.acl
+[10-27]17:56:31.794[T364][AclosUpdateWorker::CheckPackageIntegrity] timestamp config isAvailable: 0
+[10-27]17:56:31.795[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] enter
+[10-27]17:56:31.797[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: aclos-launcher.exe
+[10-27]17:56:31.798[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\Apps\AppList.cfg
+[10-27]17:56:31.808[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\aom.dll
+[10-27]17:56:31.808[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\avcodec-60.dll
+[10-27]17:56:31.809[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\avdevice-60.dll
+[10-27]17:56:31.810[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\avfilter-9.dll
+[10-27]17:56:31.810[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\avformat-60.dll
+[10-27]17:56:31.810[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\avutil-58.dll
+[10-27]17:56:31.811[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\crashpad_handler.exe
+[10-27]17:56:31.811[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\crashpad_wer.dll
+[10-27]17:56:31.813[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\cut-cli.exe
+[10-27]17:56:31.813[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\dav1d.dll
+[10-27]17:56:31.813[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\iconv-2.dll
+[10-27]17:56:31.814[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\libcrypto-3-x64.dll
+[10-27]17:56:31.814[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\libEGL.dll
+[10-27]17:56:31.814[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\libGLESv2.dll
+[10-27]17:56:31.815[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\liblzma.dll
+[10-27]17:56:31.815[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\libmp3lame.DLL
+[10-27]17:56:31.816[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\libsharpyuv.dll
+[10-27]17:56:31.816[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\libwebp.dll
+[10-27]17:56:31.816[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\libwebpmux.dll
+[10-27]17:56:31.817[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\libxml2.dll
+[10-27]17:56:31.817[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\msvcp140.dll
+[10-27]17:56:31.817[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\ogg.dll
+[10-27]17:56:31.818[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\OpenCL.dll
+[10-27]17:56:31.818[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\openh264-6.dll
+[10-27]17:56:31.818[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\openjp2.dll
+[10-27]17:56:31.819[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\opus.dll
+[10-27]17:56:31.819[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\rubberband-3.dll
+[10-27]17:56:31.819[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\samplerate.dll
+[10-27]17:56:31.820[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\sentry.dll
+[10-27]17:56:31.820[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\sleef.dll
+[10-27]17:56:31.820[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\sleefdft.dll
+[10-27]17:56:31.821[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\sleefquad.dll
+[10-27]17:56:31.821[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\SoundTouch.dll
+[10-27]17:56:31.821[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\soxr.dll
+[10-27]17:56:31.822[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\srt.dll
+[10-27]17:56:31.822[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\swresample-4.dll
+[10-27]17:56:31.823[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\swscale-7.dll
+[10-27]17:56:31.823[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\theoradec.dll
+[10-27]17:56:31.823[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\theoraenc.dll
+[10-27]17:56:31.824[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\vcruntime140.dll
+[10-27]17:56:31.824[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\vcruntime140_1.dll
+[10-27]17:56:31.824[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\videocut.dll
+[10-27]17:56:31.824[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\vorbis.dll
+[10-27]17:56:31.825[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\vorbisenc.dll
+[10-27]17:56:31.825[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Cross\cut\zlib1.dll
+[10-27]17:56:31.833[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\config.ini
+[10-27]17:56:31.837[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\AntiCheatExpert\InGame\x64\ACE-DRV64.dll
+[10-27]17:56:31.837[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\AntiCheatExpert\InGame\x64\ACE-Safe.dll
+[10-27]17:56:31.837[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\AntiCheatExpert\InGame\x64\ACE-Trace.dll
+[10-27]17:56:31.838[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\msvcp140.dll
+[10-27]17:56:31.838[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\TasBridge64.dll
+[10-27]17:56:31.839[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\TASChannel.dll
+[10-27]17:56:31.839[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\TASEdit.dll
+[10-27]17:56:31.839[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\TASLogin64.exe
+[10-27]17:56:31.840[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\TASLogin64Base.dll
+[10-27]17:56:31.840[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\vcruntime140.dll
+[10-27]17:56:31.840[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tencent-games-api\build\Release\vcruntime140_1.dll
+[10-27]17:56:31.841[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\@tencent\tx-estv-sdk\build\Release\estv_config.json
+[10-27]17:56:31.843[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] ignoring file: Launcher\resources\app.asar.unpacked\node_modules\bugly-minidump\gb\NEWS
+[10-27]17:56:31.854[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] 974 files required to check
+[10-27]17:56:32.406[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] 974 files checked over
+[10-27]17:56:32.406[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] normal check completed: valid=974, invalid=0, needRepair=0
+[10-27]17:56:32.406[T364][AclosUpdateWorker::CheckPackageIntegrityInternal] check methods used: timestamp=0, hash=974
+[10-27]17:56:32.406[T364][AclosUpdateWorker::CheckPackageIntegrity] package integrity check completed: needRepair=0
+[10-27]17:56:32.406[T364][AclosUpdateWorker::CheckPackageIntegrity] start generating timestamp config
+[10-27]17:56:32.407[T364][AclosUpdateWorker::GenerateFileTimestamps] generate file timestamps for version: 2.17.3.509
+[10-27]17:56:32.407[T364][AclosUpdateWorker::LoadChunkConfig] chunk config already loaded for version 2.17.3.509
+[10-27]17:56:32.444[T364][AclosUpdateWorker::GenerateFileTimestamps] timestamp generation completed: processed=974, skipped=61
+[10-27]17:56:32.448[T364][AclosUpdateWorker::SaveTimestampConfig] encrypted timestamp file saved successfully: C:\users\guanxiaoqi\AppData\Roaming\ACLOS\Fixs\fulltimestamp_2.17.3.509.acl
+[10-27]17:56:32.449[T364][AclosUpdateWorker::CheckPackageIntegrity] timestamp config generated successfully
+[10-27]17:56:33.917[T364][HttpUtils::HttpPost] HttpUtils::HttpPost: CURLcode=0 url=https://api.val.qq.com/go/aclos-common/report/otheve body={"A2":"","eventCode":"LAUNCHER_CHECK_INFO","mapValue":{"launcher_integrity_check_res":"1"}}
+[10-27]17:56:33.917[T364][HttpUtils::ReportEventToBeacon::<lambda_1>::operator ()] [LAUNCHER_CHECK_INFO]report succeeded:request={"A2":"","eventCode":"LAUNCHER_CHECK_INFO","mapValue":{"launcher_integrity_check_res":"1"}}, response={"result":0,"msg":"","err_msg":"","req_id":"e3222178-ba7f-46ea-b85c-c39f7a394bb2"}
+[10-27]17:56:33.926[T364][LaunchACLOSInternal] LaunchACLOSInternal: path=C:\users\guanxiaoqi\Desktop\ACLOS\Launcher\无畏契约登录器.exe cmdLine= --start_by=Launcher --launcher_start_ts=1793087779967 --aclos_start_ts=1793087793920
+[10-27]17:56:34.50[T364][LaunchACLOSInternal] LaunchACLOSInternal: success=1
+[10-27]17:56:44.54[T364][LaunchACLOS] LaunchACLOS:succeeded=1 runningACLOSCount=7 runningLauncherCount=1
+[10-27]17:56:46.239[T364][HttpUtils::HttpPost] HttpUtils::HttpPost: CURLcode=0 url=https://api.val.qq.com/go/aclos-common/report/otheve body={"A2":"","eventCode":"launcher_start_result","mapValue":{"process_num":"7","start_id":"0"}}
+[10-27]17:56:46.239[T364][HttpUtils::ReportEventToBeacon::<lambda_1>::operator ()] [launcher_start_result]report succeeded:request={"A2":"","eventCode":"launcher_start_result","mapValue":{"process_num":"7","start_id":"0"}}, response={"result":0,"msg":"","err_msg":"","req_id":"75676a70-ad03-4d58-a912-4c9733767848"}

@@ -1,0 +1,513 @@
+[10-27 17:56:35.551] [info]  ==============================================================
+[10-27 17:56:35.566] [info]  ===================== MAIN PROCESS START =====================
+[10-27 17:56:35.567] [info]  ==============================================================
+[10-27 17:56:35.577] [info]  [MonitorSwitch] 本次启动分流: roll=0.8501, threshold=0.01, result=sentry
+[10-27 17:56:35.580] [info]  [PERF]开始执行JS代码时间 1660 ms
+[10-27 17:56:35.583] [info]  本地Log日志path: C:\users\guanxiaoqi\AppData\Roaming\ACLOS\logs\main.log
+[10-27 17:56:35.584] [info]  logZipPath :>>  C:\users\guanxiaoqi\AppData\Roaming\ACLOS\logs.zip
+[10-27 17:56:35.586] [info]  [MonitorInit] 当前监控平台: sentry
+[10-27 17:56:35.920] [info]  [MonitorInit] crashReporter 已启动，crashDumps=C:\users\guanxiaoqi\AppData\Roaming\ACLOS\crash-reports
+[10-27 17:56:36.121] [info]  [Sentry] init 完成 sampleRate=0.1 release=ACLOS@2.17.3 dsn=https://17678be55da74e8a87109681234d5a33@sentry.qt.qq.com/10 dist=ACLOS2.17.3production
+[10-27 17:56:36.182] [info]  init ffmpeg sdk version:3.7.2
+[10-27 17:56:36.472] [info]  IcreateWonderful took  295.761 ms
+[10-27 17:56:36.479] [info]  getAppConfig {
+  Base: {
+    LOGIN_ENV: '0',
+    CHANNEL: '0',
+    APPEND_PIPE_SUFFIX: '0',
+    CHANNEL_LABEL: 'official'
+  }
+}
+[10-27 17:56:36.485] [info]  platforms :>>  [ 'aclos', 'wegame', 'syzs', 'pcyyb', 'wxgame' ]
+[10-27 17:56:36.487] [info]  set global.state.caller :>>  aclos  global.state.start_by :>>  Launcher
+[10-27 17:56:36.488] [info]  platForm: isIndependentUpdate=false caller=aclos channelId=0
+[10-27 17:56:36.593] [info]  launcherDir C:\users\guanxiaoqi\Desktop\ACLOS\Launcher
+[10-27 17:56:36.596] [info]  ACLOS CLIENT CONFIG >> { Game: {}, Patch: { 'Patch.CheckUpdate.skip': false } }
+[10-27 17:56:36.598] [info]  global.DomainManager.Patch :>>  api.val.qq.com
+[10-27 17:56:36.598] [info]  ACLOS CLIENT CONFIG DomainManager >> {
+  Global: 'api.val.qq.com',
+  Login: 'api.val.qq.com',
+  AclosUpdater: 'api.val.qq.com',
+  AclosChecker: 'api.val.qq.com',
+  Socket: 'api.val.qq.com',
+  Log: 'api.val.qq.com',
+  Patch: 'api.val.qq.com',
+  BaseConfig: 'api.val.qq.com'
+}
+[10-27 17:56:36.600] [info]  global.PatchConfig :>>  {
+  RpCheckSkip: false,
+  Interface: 'https://api.val.qq.com/go/aclos-common/resource/kv'
+}
+[10-27 17:56:37.233] [info]  process.env. ACLOS_NODE_ENV main undefined
+[10-27 17:56:37.235] [info]  process.env. PROXY_PORT main undefined
+[10-27 17:56:37.238] [info]  [QMT] arg=C:\users\guanxiaoqi\Desktop\ACLOS\Launcher\无畏契约登录器.exe
+[10-27 17:56:37.238] [info]  [QMT] arg=--start_by=Launcher
+[10-27 17:56:37.239] [info]  [QMT] arg=--launcher_start_ts=1793087779967
+[10-27 17:56:37.239] [info]  [QMT] arg=--aclos_start_ts=1793087793920
+[10-27 17:56:37.240] [info]  [QGI] arg=C:\users\guanxiaoqi\Desktop\ACLOS\Launcher\无畏契约登录器.exe
+[10-27 17:56:37.240] [info]  [QGI] arg=--start_by=Launcher
+[10-27 17:56:37.241] [info]  [QGI] arg=--launcher_start_ts=1793087779967
+[10-27 17:56:37.241] [info]  [QGI] arg=--aclos_start_ts=1793087793920
+[10-27 17:56:37.276] [info]  [createDiagnoseTool] isDev:false, appPath:C:\users\guanxiaoqi\Desktop\ACLOS\Launcher\resources\app.asar.unpacked
+[10-27 17:56:37.277] [info]  [createDiagnoseTool] addonPath:C:\users\guanxiaoqi\Desktop\ACLOS\Launcher\resources\app.asar.unpacked\node_modules\@tencent\diagnose-tool-addon\
+[10-27 17:56:37.300] [info]  [createDiagnoseTool] udpPingBatch injected into netProbeSdk
+[10-27 17:56:37.300] [info]  createDiagnoseTool isInit:true
+[10-27 17:56:37.338] [info]  [diagnose]start check something
+[10-27 17:56:37.339] [info]  start to wait for 30000 ms...
+[10-27 17:56:37.348] [info]  dl url :>>  app://aclos.val.qq.com/dl.html?caller=aclos
+[10-27 17:56:37.348] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.349] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.355] [info]  createSafetySdk
+[10-27 17:56:37.363] [info]  initMarketOverlay market_overlay_enabled: config=undefined, storage=false
+[10-27 17:56:37.363] [info]  setEventCallback
+[10-27 17:56:37.365] [info]  windows.js mainWindow null
+[10-27 17:56:37.375] [info]  process.argv:  [
+  'C:\\users\\guanxiaoqi\\Desktop\\ACLOS\\Launcher\\无畏契约登录器.exe',
+  '--start_by=Launcher',
+  '--launcher_start_ts=1793087779967',
+  '--aclos_start_ts=1793087793920'
+]
+[10-27 17:56:37.376] [info]  launchEnv :>> ===== aclos
+[10-27 17:56:37.381] [info]  IcreateWonderful init start.
+[10-27 17:56:37.382] [info]  IcreateWonderful init finish.
+[10-27 17:56:37.385] [info]  SAVE_PRE_PATH:>>  C:\users\guanxiaoqi\AppData\Roaming\ACLOS\download
+[10-27 17:56:37.498] [info]  launcherDir C:\users\guanxiaoqi\Desktop\ACLOS\Launcher
+[10-27 17:56:37.506] [info]  [base_version]: 2.17.3 [curr_version]: 2.17.3
+[10-27 17:56:37.509] [info]  ACLOS.PID :>>  436
+[10-27 17:56:37.510] [info]  ACLOS CLIENT CONFIG  >> { Game: {}, Patch: { 'Patch.CheckUpdate.skip': false } }
+[10-27 17:56:37.510] [info]  ACLOS GLOBAL DomainManager >> {
+  Global: 'api.val.qq.com',
+  Login: 'api.val.qq.com',
+  AclosUpdater: 'api.val.qq.com',
+  AclosChecker: 'api.val.qq.com',
+  Socket: 'api.val.qq.com',
+  Log: 'api.val.qq.com',
+  Patch: 'api.val.qq.com',
+  BaseConfig: 'api.val.qq.com'
+}
+[10-27 17:56:37.511] [info]  ACLOS GLOBAL ModulesManager >> {
+  AclosUpdate: true,
+  LauncherUpdate: true,
+  GameDeps: true,
+  WonderFulTest: false,
+  OneClickEnabled: false,
+  OneClickSkipCheckOwner: false
+}
+[10-27 17:56:37.511] [info]  [PERF]开始执行Init函数时间 3591 ms
+[10-27 17:56:37.512] [info]  isDev :>> false, process.env.NODE_ENV :>> production, process.env.ACLOS_NODE_ENV :>> undefined
+[10-27 17:56:37.512] [info]  [DevTools Interceptor] 开发者工具拦截器已启用
+[10-27 17:56:37.512] [info]  [DevTools Interceptor] 当前环境: NODE_ENV=production, ACLOS_NODE_ENV=undefined
+[10-27 17:56:37.513] [info]  init_config caller=aclos channelId=0
+[10-27 17:56:37.522] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.523] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.523] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.523] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.523] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.524] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.524] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.524] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.524] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.524] [info]  [socket]-subscribeEvent:socket不存在,进入暂存
+[10-27 17:56:37.938] [info]  [refreshNetworkType] defaultIface=en0
+[10-27 17:56:39.071] [info]  [PERF]app的ready回调时间 5151 ms
+[10-27 17:56:39.174] [info]  app web-contents-created
+[10-27 17:56:39.193] [info]  GameDepChecker.setProjectName:projectName=ACLOS
+[10-27 17:56:39.194] [info]  [PERF]主窗口开始loadURL时间 5274 ms
+[10-27 17:56:39.194] [info]  mainWindow loadURL:>>  app://aclos.val.qq.com/index.html
+[10-27 17:56:39.289] [info]  //gameButton init step-1: app ready initBrowserViewAsync:>> 
+[10-27 17:56:39.289] [info]  createBrowserViewAsync start...
+[10-27 17:56:39.292] [info]  app web-contents-created
+[10-27 17:56:39.293] [info]  dlBrowserViewVisible isShow :>>  false
+[10-27 17:56:39.294] [info]  bounds :>>  { x: 842, y: 586, width: 0, height: 0 }
+[10-27 17:56:39.299] [info]  init win size :>>  1152 720
+[10-27 17:56:39.305] [info]  [PERF]开始初始化TAS时间 5385 ms
+[10-27 17:56:39.305] [info]  TAS InitTASIfNeeded
+[10-27 17:56:39.305] [info]  getKvData QQ_AUTH_INFO_CACHE_KEY start :>> 
+[10-27 17:56:39.307] [info]  updateRuntimeRegister.runtime.path= C:\users\guanxiaoqi\Desktop\ACLOS
+[10-27 17:56:39.309] [info]  updateRuntimeRegister.WriteRegistry.ret= true
+[10-27 17:56:39.438] [info]  [from DiagnoseSDK] init log callback success
+[10-27 17:56:39.440] [info]  [from DiagnoseSDK] DiagnoseCppWrapper::DiagnoseCppWrapper ok
+[10-27 17:56:39.440] [info]  [from DiagnoseSDK] wDllPath = C:\users\guanxiaoqi\Desktop\ACLOS\Launcher\resources\app.asar.unpacked\node_modules\@tencent\diagnose-tool-addon\build\Release\DiagnoseCore.dll
+[10-27 17:56:39.538] [info]  [safetysdk]init log callback success
+[10-27 17:56:39.541] [info]  [safetysdk]init all success
+[10-27 17:56:39.549] [info]  [gRPC][server] listening on 127.0.0.1:50061 [MainService]
+[10-27 17:56:39.550] [info]  [gRPC][server] module initialized, address=127.0.0.1:50061
+[10-27 17:56:39.585] [info]  [Info] TGAProxyImpl::InitGameProxy clientVersion=2.17.3 enableClientIni=0 enableIpcVerboseLog=0
+[10-27 17:56:39.586] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=GetKVData params={"key":"QQ_AUTH_INFO_CACHE_KEY"}
+[10-27 17:56:39.589] [info]  [Info] TGAProxyImpl::LaunchGameProxy:path=C:\users\guanxiaoqi\Desktop\ACLOS\Proxy\AclosGameProxy.exe cmdLine= --start_by=aclos --aclos_version=2.17.3 --enable_client_ini=false --launcher_start_ts=1793087779967 --aclos_start_ts=1793087793920
+[10-27 17:56:40.422] [info]  [refreshNetworkType] networkInterfaces count=17
+[10-27 17:56:40.425] [info]  [refreshNetworkType] iface[1] name=utun0, type=, operstate=down, virtual=true, ifaceName=utun0
+[10-27 17:56:40.425] [info]  [refreshNetworkType] iface[2] name=en0, type=, operstate=down, virtual=false, ifaceName=en0
+[10-27 17:56:40.425] [info]  [refreshNetworkType] iface[3] name=awdl0, type=, operstate=down, virtual=false, ifaceName=awdl0
+[10-27 17:56:40.426] [info]  [refreshNetworkType] iface[4] name=utun1, type=, operstate=down, virtual=true, ifaceName=utun1
+[10-27 17:56:40.426] [info]  [refreshNetworkType] iface[5] name=utun2, type=, operstate=down, virtual=true, ifaceName=utun2
+[10-27 17:56:40.426] [info]  [refreshNetworkType] iface[6] name=utun3, type=, operstate=down, virtual=true, ifaceName=utun3
+[10-27 17:56:40.426] [info]  [refreshNetworkType] iface[7] name=llw0, type=, operstate=down, virtual=false, ifaceName=llw0
+[10-27 17:56:40.427] [info]  [refreshNetworkType] iface[8] name=utun4, type=, operstate=down, virtual=true, ifaceName=utun4
+[10-27 17:56:40.427] [info]  [refreshNetworkType] iface[9] name=utun5, type=, operstate=down, virtual=true, ifaceName=utun5
+[10-27 17:56:40.427] [info]  [refreshNetworkType] iface[10] name=utun6, type=, operstate=down, virtual=true, ifaceName=utun6
+[10-27 17:56:40.427] [info]  [refreshNetworkType] iface[11] name=utun7, type=, operstate=down, virtual=true, ifaceName=utun7
+[10-27 17:56:40.428] [info]  [refreshNetworkType] iface[12] name=utun8, type=, operstate=down, virtual=true, ifaceName=utun8
+[10-27 17:56:40.428] [info]  [refreshNetworkType] iface[13] name=utun9, type=, operstate=down, virtual=true, ifaceName=utun9
+[10-27 17:56:40.428] [info]  [refreshNetworkType] iface[14] name=utun10, type=, operstate=down, virtual=true, ifaceName=utun10
+[10-27 17:56:40.428] [info]  [refreshNetworkType] iface[15] name=utun11, type=, operstate=down, virtual=true, ifaceName=utun11
+[10-27 17:56:40.428] [info]  [refreshNetworkType] iface[16] name=utun12, type=, operstate=down, virtual=true, ifaceName=utun12
+[10-27 17:56:40.429] [info]  [refreshNetworkType] WARN default iface operstate=down, expected 'up'
+[10-27 17:56:40.429] [info]  [refreshNetworkType] hit iface=en0, ifaceName=en0, rawType=, virtual=false => cachedNetworkType=wireless
+[10-27 17:56:40.480] [info]  [gRPC][server] endpoint file written: C:\users\guanxiaoqi\AppData\Roaming\ACLOS\grpc.txt
+[10-27 17:56:41.485] [info]  [networkProbe] fetchWelfareConfig response={"welfare":1}
+[10-27 17:56:41.486] [info]  [networkProbe] welfare status: true
+[10-27 17:56:41.493] [info]  get aclos_client_config :>> response : {
+  agent_code_name: {
+    AggroBot: '盖可',
+    BountyHunter: '黑梦',
+    Breach: '铁臂',
+    Cable: '钢锁',
+    Cashew: '钛狐',
+    Clay: '雷兹',
+    Deadeye: '尚勃勒',
+    Grenadier: 'K/O',
+    Guide: '斯凯',
+    Gumshoe: '零',
+    Hunter: '猎枭',
+    Iris: '迷核',
+    Killjoy: '奇乐',
+    Mage: '海神',
+    Nox: '维斯',
+    Pandemic: '蝰蛇',
+    Phoenix: '不死鸟',
+    Pine: '禁灭',
+    Rift: '星礈',
+    Sarge: '炼狱',
+    Sequoia: '壹决',
+    Smonk: '暮蝶',
+    Sprinter: '霓虹',
+    Stealth: '夜露',
+    Terra: '幻棱',
+    Thorne: '贤者',
+    Vampire: '芮娜',
+    Wraith: '幽影',
+    Wushu: '捷风'
+  },
+  beginner_guide_enabled: 1,
+  beginner_guide_gray_suffix_list: [ '*' ],
+  beginner_guide_x_offset: '0',
+  beginner_guide_y_offset: '-256',
+  broadcast_hello_interval: 45,
+  create_timestamp: 1685698728,
+  disable_ssl_verification: 1,
+  feedback_types: [
+    '登录相关问题',
+    '游戏下载/更新/启动相关',
+    '游戏内体验相关',
+    '无畏时刻',
+    '聊天大厅',
+    '战绩功能',
+    '其他功能'
+  ],
+  fps_report_enabled: 0,
+  friend_remark_enabled: 1,
+  game_dep_fix_dx: 1,
+  game_dep_fix_enabled: 1,
+  game_dep_fix_vc: 0,
+  game_wnd_class_name: 'VALORANTUnrealWindow',
+  game_wnd_title: 'VALORANT  ',
+  highlight_snapshot_enabled: 1,
+  instant_play_gray_suffix_list: [ '*' ],
+  manual_snapshot_enabled: 1,
+  market_overlay_enabled: 0,
+  market_snapshot_enabled: 1,
+  net_error_notify_enabled: 1,
+  one_click_make_team_enabled: 1,
+  one_click_make_team_enabled_v20241223: 1,
+  one_click_make_team_min_level: 10,
+  one_click_make_team_ui_enabled: 1,
+  one_click_make_team_ui_enabled_v20241223: 1,
+  publish_timestamp: 1685698728,
+  qq_auth_config: {
+    checked: 'basic:1;detail:1;chain:1',
+    desc: 'QQ好友关系',
+    title: '“无畏契约”申请使用你的以下QQ信息',
+    unchecked: 'basic:1;detail:0;chain:0'
+  },
+  qq_friend_enabled: 1,
+  qq_friend_enabled_v2: 1,
+  qq_topic_hall_url: '',
+  quick_send_damage_enabled: 1,
+  quick_send_damage_support_modes: 'swiftplay,BombGameMode,unrated,competitive',
+  remote_notify_enabled: 1,
+  rpatch_high_perf_mem_threshold: 1024,
+  second_verify_enabled: 1,
+  sentry_sample_rate: 1,
+  share_qrcode_x_offset: '120',
+  share_qrcode_y_offset: '80',
+  tas_login_enabled: 1,
+  team_hall_popup_enabled: 1,
+  ticket_auto_login_disabled: 1,
+  tools_ai_coach_enabled: true,
+  tools_block_words_enabled: 1,
+  use_new_sentry: 1,
+  val_tips_enabled: 0,
+  valorant_release_url: 'https://cdn.val.qq.com/channels/china-public/releases/FCFBF2151729FFFB.manifest',
+  vct_login_ui_enabled: 0,
+  video_transform_gray_suffix_list: [ '*' ]
+}
+[10-27 17:56:41.495] [info]  [QMT]refreshOnlineConfig
+[10-27 17:56:41.495] [info]  initMarketOverlay market_overlay_enabled: config=0, storage=false
+[10-27 17:56:41.496] [info]  setKvData net_error_notify_enabled start :>> 
+[10-27 17:56:41.497] [info]  SetKVData net_error_notify_enabled res :>>  0
+[10-27 17:56:41.497] [info]  saveRes net_error_notify_enabled :>>  0
+[10-27 17:56:41.497] [info]  setKvData remote_notify_enabled start :>> 
+[10-27 17:56:41.498] [info]  SetKVData remote_notify_enabled res :>>  0
+[10-27 17:56:41.498] [info]  saveRes remote_notify_enabled :>>  0
+[10-27 17:56:41.501] [info]  get load_tips_list :>> response : [
+  {
+    content: '[{"tip":"回合中被击败后按下【F2】，可以一键给队友发送自己的对敌伤害。","index":0},{"tip":"按住【TAB】键可以看到对手的经济情况，来判断对方能够购买哪些枪械。","index":1},{"tip":"按住【TAB】键可以查看记分板。","index":2},{"tip":"有任何问题？试试在游戏中按住【V】键问问你的队友吧！","index":3},{"tip":"游戏语音分为房间语音与队伍语音，按下【U】键可以和同房间的组排玩家进行交流。","index":4},{"tip":"游戏语音分为房间语音与队伍语音，按下【V】键可以和本方队伍玩家进行交流。","index":5},{"tip":"在购买菜单【右键】特定武器可以向队友请求帮忙购买枪械。","index":6},{"tip":"游戏内按下【Z】键可以对你看到的信息进行快速标点。","index":7},{"tip":"无畏时刻可以帮你自动记录与生成高光操作集锦，可以在选人阶段游戏页面上方打开该功能。","index":8},{"tip":"声音可以帮助你获取非常多的战场信息，请务必带上耳机后再开始游戏。","index":9},{"tip":"为了减少丢包卡顿等网络波动，请尽可能在有线网络环境下游玩。","index":10},{"tip":"移动中开火会造成准星扩散，降低命中率，请先站定后再射击。","index":11},{"tip":"爆能器拆除分为两段，每段时间为3.5秒。拆除时默认连续进行，当然也可以分段拆除。","index":12},{"tip":"普通和竞技模式第13局会进行攻守换边，经济会被重置到800。在换边前一局时，记得尽可能花光它们！","index":13},{"tip":"切刀移动会获得更高的移动速度。","index":14},{"tip":"当你拿着爆能器时，在包点高亮的范围内都可以进行爆能器安置。","index":15},{"tip":"护甲可以为你抵挡更多伤害，记得留足经济买好护甲。","index":16},{"tip":"轻型护甲可以帮你抵挡25点的伤害，重型护甲可以帮你抵挡50点的伤害，可以根据自己经济情况进行选择。","index":17},{"tip":"再生护甲一次性最多可以帮你抵挡25点伤害，在脱战后能够回复护甲值，回复池总量为50。","index":18}]',
+    id: 6,
+    max_level: '15',
+    min_level: '0',
+    mode: [ '全部模式' ],
+    title: '全部模式'
+  },
+  {
+    content: '[{"tip":"该模式无法使用技能，让我们用枪法说话。","index":0},{"tip":"每次复活时，都可以按购买键【B】重新选择你想要使用的武器。","index":1},{"tip":"当玩家被击败时，会在原地留下一定时间内消失的补给包，拾取后可以立刻补给血量与弹药。","index":2},{"tip":"在个人乱斗中，率先达成40个击败的玩家即可获得胜利。","index":3},{"tip":"在个人乱斗中复活时，小地图上会短暂标识出你复活时所有玩家的位置。","index":4}]',
+    id: 7,
+    max_level: '15',
+    min_level: '4',
+    mode: [ '乱斗模式' ],
+    title: '个人乱斗模式'
+  },
+  {
+    content: '[{"tip":"团队乱斗每局限时9分30秒，率先达成100击败的队伍获得胜利，若均未达到100击败，则击败较多的一方胜利。","index":0},{"tip":"在团队乱斗中，每次复活时，都可以在重生点内按购买键【B】重新选择你想使用的武器。","index":1},{"tip":"在团队乱斗中，英雄的大招通过充能进行刷新，可以通过击败敌方或者拾取地图上的白色能量球进行充能。","index":2},{"tip":"注意，如果你在重生点内部待了太久的话，会持续受到伤害。","index":3},{"tip":"团队乱斗中拾取的武器有子弹数量限制，当子弹消耗完的时候会自动切换回你当前的装备配置。","index":4},{"tip":"团队乱中的地图结构基本是对称的，你可以通过观察己方的地图构造推测敌方会出现的位置。","index":5}]',
+    id: 8,
+    max_level: '15',
+    min_level: '4',
+    mode: [ '团队乱斗' ],
+    title: '团队乱斗模式tips'
+  },
+  {
+    content: '[{"tip":"一场武装升级对局总共有12个阶段，每阶段都会有不同的武器供玩家使用，双方在同阶段时的武器是一样的。","index":0},{"tip":"武装升级模式中，率先完成12级挑战的队伍，或时间结束后等级更高的队伍获胜。","index":1},{"tip":"武装升级模式中每场每阶段刷新的武器都是随机的。","index":2},{"tip":"武装升级模式中有团队等级与个人等级，团队每获得7分即可进入下一个等级。","index":3},{"tip":"在武装升级模式中，个人必须要在当前等级至少击败1个敌人，才能进入下一个阶段。","index":4},{"tip":"在武装升级中近战武器更大，更长，但不能使用右键来重击对手","index":5}]',
+    id: 9,
+    max_level: '15',
+    min_level: '4',
+    mode: [ '武装升级' ],
+    title: '武装升级模式tips'
+  }
+]
+[10-27 17:56:41.502] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=SetKVData params={"key":"net_error_notify_enabled","value":"1"}
+[10-27 17:56:41.502] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=SaveKVData params={}
+[10-27 17:56:41.503] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=SetKVData params={"key":"remote_notify_enabled","value":"1"}
+[10-27 17:56:41.503] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=SaveKVData params={}
+[10-27 17:56:41.545] [info]  generateMachineGuid create a new MACHINE_GUID zb8tyyvh1gwu2fziejh5k
+[10-27 17:56:41.618] [info]  getLauncherStat
+[10-27 17:56:41.619] [info]  getKvData lastDialogNewVersion start :>> 
+[10-27 17:56:41.620] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=GetKVData params={"key":"lastDialogNewVersion"}
+[10-27 17:56:41.630] [info]  [dl] setup :>> 
+[10-27 17:56:41.636] [info]  global.mainWindow.webContents.id :>>  1
+[10-27 17:56:41.657] [info]  [getVctLoginUIConfig] read online config: 0
+[10-27 17:56:41.657] [info]  [getVctLoginUIConfig] cache value: 0
+[10-27 17:56:41.662] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=QuickLogin params={}
+[10-27 17:56:41.688] [info]  [getVctLoginUIConfig] return cached value: 0
+[10-27 17:56:41.722] [info]  [dl] // download.onMounted caller :>>  aclos
+[10-27 17:56:41.803] [info]  //gameButton init step-2: dlBrowserView did-finish-load! :>> 
+[10-27 17:56:41.892] [info]  mainWindow ready-to-show:>> 
+[10-27 17:56:42.204] [info]  mainWindow show
+[10-27 17:56:42.205] [info]  mainWindow show
+[10-27 17:56:42.205] [info]  [PERF]主窗口的ready-to-show回调时间 8285 ms
+[10-27 17:56:42.206] [info]  requestKV start,  aclos_lnk_icon
+[10-27 17:56:42.206] [info]  requestKV start,  aclos_career_config
+[10-27 17:56:42.209] [info]  createBrowserView app://aclos.val.qq.com/dialog.html#/NotFound/NotFound { x: 0, y: 0, width: 0, height: 0 } { needInternalPreload: true, needRemote: true }
+[10-27 17:56:42.210] [info]  app web-contents-created
+[10-27 17:56:42.242] [info]  global?.BaseConfig?.SetupDevTools false
+[10-27 17:56:42.254] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=GetDeviceId params={}
+[10-27 17:56:42.254] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=GetDeviceId params={}
+[10-27 17:56:42.261] [info]  [networkProbe] fetchProbeConfig response={"net_probe_config":[{"domain":"alpha1-ap-public.val.qq.com","port":"443","flag":"0","boost":"0"},{"domain":"alpha1-chat.val.qq.com","port":"5223","flag":"0","boost":"0"},{"domain":"alpha1-clientconfig.val.qq.com","port":"8093","flag":"0","boost":"0"},{"domain":"alpha1-cq-gp1-mix4-2.val.qq.com","port":"","flag":"0","boost":"0"},{"domain":"alpha1-cq-gp1-mix4.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-cq-gp2-mix3-new.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-cq-gp3-mix1-new.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-cq-gp4-mix2-2.val.qq.com","port":"","flag":"0","boost":"0"},{"domain":"alpha1-cq-gp4-mix2.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-entitlements.val.qq.com","port":"38088","flag":"0","boost":"0"},{"domain":"alpha1-glz-redge.val.qq.com","port":"443","flag":"0","boost":"0"},{"domain":"alpha1-gz-gp1-mix4-2.val.qq.com","port":"","flag":"0","boost":"0"},{"domain":"alpha1-gz-gp1-mix4.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-gz-gp2-mix3-new.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-gz-gp3-mix1-new.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-gz-gp4-mix2.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-nj-gp1-mix4-2.val.qq.com","port":"","flag":"0","boost":"0"},{"domain":"alpha1-nj-gp1-mix4.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-nj-gp2-mix3-shadow.val.qq.com","port":"","flag":"0","boost":"0"},{"domain":"alpha1-nj-gp2-mix3-new.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-nj-gp3-mix1-new.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-nj-gp4-mix2-2.val.qq.com","port":"","flag":"0","boost":"0"},{"domain":"alpha1-nj-gp4-mix2.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-pas.val.qq.com","port":"18088","flag":"0","boost":"0"},{"domain":"alpha1-pd-redge.val.qq.com","port":"443","flag":"0","boost":"0"},{"domain":"alpha1-pmc-cos.val.qq.com","port":"443","flag":"0","boost":"0"},{"domain":"alpha1-pmc-edge.val.qq.com","port":"9402","flag":"0","boost":"0"},{"domain":"alpha1-rms.val.qq.com","port":"8098","flag":"0","boost":"0"},{"domain":"alpha1-rso.val.qq.com","port":"3000","flag":"0","boost":"0"},{"domain":"alpha1-sgpzuul.val.qq.com","port":"443","flag":"0","boost":"0"},{"domain":"alpha1-shared-redge.val.qq.com","port":"443","flag":"0","boost":"0"},{"domain":"alpha1-tj-gp1-mix4-2.val.qq.com","port":"","flag":"0","boost":"0"},{"domain":"alpha1-tj-gp1-mix4.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-tj-gp2-mix3-new.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-tj-gp3-mix1-2.val.qq.com","port":"","flag":"0","boost":"0"},{"domain":"alpha1-tj-gp3-mix1-new.val.qq.com","port":"","flag":"0","boost":"1"},{"domain":"alpha1-tj-gp4-mix2-2.val.qq.com","port":"","flag":"0","boost":"0"},{"domain":"alpha1-tj-gp4-mix2.val.qq.com","port":"","flag":"0","boost":"1"}]}
+[10-27 17:56:42.262] [info]  [networkProbe] 配置已缓存, 有效目标=16, 全部目标=38
+[10-27 17:56:42.262] [info]  [networkProbe] 开始拨测, event_type=auto, boostOnly=true, allDomains=false, skipReport=true
+[10-27 17:56:42.263] [info]  [networkProbe] use cached config
+[10-27 17:56:42.263] [info]  [networkProbe] 分类完成: boost=16, normal=0
+[10-27 17:56:42.263] [info]  [networkProbe] 开始 UDP 拨测 boost 域名 (16 个)
+[10-27 17:56:42.266] [info]  [INFO] batchDetection start:  [
+  { domain: 'alpha1-cq-gp1-mix4.val.qq.com', port: 8181 },
+  { domain: 'alpha1-cq-gp2-mix3-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-cq-gp3-mix1-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-cq-gp4-mix2.val.qq.com', port: 8181 },
+  { domain: 'alpha1-gz-gp1-mix4.val.qq.com', port: 8181 },
+  { domain: 'alpha1-gz-gp2-mix3-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-gz-gp3-mix1-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-gz-gp4-mix2.val.qq.com', port: 8181 },
+  { domain: 'alpha1-nj-gp1-mix4.val.qq.com', port: 8181 },
+  { domain: 'alpha1-nj-gp2-mix3-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-nj-gp3-mix1-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-nj-gp4-mix2.val.qq.com', port: 8181 },
+  { domain: 'alpha1-tj-gp1-mix4.val.qq.com', port: 8181 },
+  { domain: 'alpha1-tj-gp2-mix3-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-tj-gp3-mix1-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-tj-gp4-mix2.val.qq.com', port: 8181 }
+]
+[10-27 17:56:42.313] [info]  [from DiagnoseSDK] [UdpPingBatch] wFolderPath = C:\users\guanxiaoqi\Desktop\ACLOS\Launcher\resources\app.asar.unpacked\node_modules\@tencent\diagnose-tool-addon\build\Release\
+[10-27 17:56:42.321] [info]  GameDepCheck-check start
+[10-27 17:56:42.334] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=GetDeviceId params={}
+[10-27 17:56:42.360] [info]  [getVctLoginUIConfig] return cached value: 0
+[10-27 17:56:42.599] [info]  mainWindow did-finish-load
+[10-27 17:56:42.603] [info]  [BG]initBeginnerGuide:response={"result":0,"msg":"","err_msg":"","req_id":"94b6f844-216b-4855-bf3c-0cd364a312fb","data":{"agents":[{"e_name":"Breach","is_rookie_recommend":0,"skill":[{"skill_label":"伤害"},{"skill_label":"闪光"},{"skill_label":"眩晕"},{"skill_label":"击飞"}]},{"e_name":"Jett","is_rookie_recommend":0,"skill":[{"skill_label":"烟雾"},{"skill_label":"位移"},{"skill_label":"位移"},{"skill_label":"伤害"},{"skill_label":""}]},{"e_name":"Raze","is_rookie_recommend":0,"skill":[{"skill_label":"伤害"},{"skill_label":"位移"},{"skill_label":"伤害"},{"skill_label":"伤害"}]},{"e_name":"Omen","is_rookie_recommend":0,"skill":[{"skill_label":"位移"},{"skill_label":"致盲"},{"skill_label":"烟雾"},{"skill_label":"传送"}]},{"e_name":"Brimstone","is_rookie_recommend":0,"skill":[{"skill_label":"增益"},{"skill_label":"伤害"},{"skill_label":"烟雾"},{"skill_label":"伤害"}]},{"e_name":"Phoenix","is_rookie_recommend":1,"skill":[{"skill_label":"烟墙"},{"skill_label":"闪光"},{"skill_label":"伤害"},{"skill_label":"重生"}]},{"e_name":"Sage","is_rookie_recommend":1,"skill":[{"skill_label":"屏障"},{"skill_label":"减速"},{"skill_label":"治疗"},{"skill_label":"复活"}]},{"e_name":"Sova","is_rookie_recommend":1,"skill":[{"skill_label":"侦查"},{"skill_label":"伤害"},{"skill_label":"侦查"},{"skill_label":"伤害"}]},{"e_name":"Viper","is_rookie_recommend":0,"skill":[{"skill_label":"伤害"},{"skill_label":"烟雾"},{"skill_label":"烟墙"},{"skill_label":"减益"}]},{"e_name":"Cypher","is_rookie_recommend":0,"skill":[{"skill_label":"陷阱"},{"skill_label":"烟雾"},{"skill_label":"侦查"},{"skill_label":"侦查"}]},{"e_name":"Reyna","is_rookie_recommend":0,"skill":[{"skill_label":"致盲"},{"skill_label":"吸血"},{"skill_label":"位移"},{"skill_label":"增益"}]},{"e_name":"Killjoy","is_rookie_recommend":1,"skill":[{"skill_label":"伤害"},{"skill_label":"陷阱"},{"skill_label":"伤害"},{"skill_label":"缴械"}]},{"e_name":"Skye","is_rookie_recommend":0,"skill":[{"skill_label":"治疗"},{"skill_label":"侦查"},{"skill_label":"闪光"},{"skill_label":"侦查"}]},{"e_name":"Yoru","is_rookie_recommend":0,"skill":[{"skill_label":"陷阱"},{"skill_label":"闪光"},{"skill_label":"传送"},{"skill_label":"隐身"}]},{"e_name":"Astra","is_rookie_recommend":0,"skill":[{"skill_label":"控制"},{"skill_label":"眩晕"},{"skill_label":"烟雾"},{"skill_label":""},{"skill_label":"屏障"}]},{"e_name":"KAY/O","is_rookie_recommend":0,"skill":[{"skill_label":"伤害"},{"skill_label":"闪光"},{"skill_label":"侦查"},{"skill_label":"压制"}]},{"e_name":"Chamber","is_rookie_recommend":0,"skill":[{"skill_label":"陷阱"},{"skill_label":"伤害"},{"skill_label":"传送"},{"skill_label":"伤害"}]},{"e_name":"Neon","is_rookie_recommend":0,"skill":[{"skill_label":"烟墙"},{"skill_label":"眩晕"},{"skill_label":"位移"},{"skill_label":"伤害"}]},{"e_name":"Fade","is_rookie_recommend":0,"skill":[{"skill_label":"侦查"},{"skill_label":"控制"},{"skill_label":"侦查"},{"skill_label":"侦查"}]},{"e_name":"Harbor","is_rookie_recommend":0,"skill":[{"skill_label":"减益"},{"skill_label":"烟墙"},{"skill_label":"烟雾"},{"skill_label":"侦查"}]},{"e_name":"Gekko","is_rookie_recommend":1,"skill":[{"skill_label":"伤害"},{"skill_label":"装/拆包"},{"skill_label":"致盲"},{"skill_label":"缴械"}]},{"e_name":"Deadlock","is_rookie_recommend":0,"skill":[{"skill_label":"屏障"},{"skill_label":"陷阱"},{"skill_label":"控制"},{"skill_label":"控制"}]},{"e_name":"Iso","is_rookie_recommend":0,"skill":[{"skill_label":"屏障"},{"skill_label":"减益"},{"skill_label":"护盾"},{"skill_label":"单挑"}]},{"e_name":"Clove","is_rookie_recommend":0,"skill":[{"skill_label":"增益"},{"skill_label":"减益"},{"skill_label":"烟雾"},{"skill_label":"重生"}]},{"e_name":"Vyse","is_rookie_recommend":0,"skill":[{"skill_label":"陷阱"},{"skill_label":"屏障"},{"skill_label":"闪光"},{"skill_label":"缴械"}]},{"e_name":"Tejo","is_rookie_recommend":0,"skill":[{"skill_label":"侦查"},{"skill_label":"眩晕"},{"skill_label":"伤害"},{"skill_label":"伤害"}]},{"e_name":"Waylay","is_rookie_recommend":0,"skill":[{"skill_label":"减速"},{"skill_label":"位移"},{"skill_label":"位移"},{"skill_label":"位移"}]},{"e_name":"Veto","is_rookie_recommend":0,"skill":[{"skill_label":"传送"},{"skill_label":"减益"},{"skill_label":"伤害"},{"skill_label":"增益"}]},{"e_name":"Miks","is_rookie_recommend":0,"skill":[{"skill_label":""},{"skill_label":""},{"skill_label":""},{"skill_label":""}]}]}}
+[10-27 17:56:42.695] [info]  
+              ======================== ACLOS FETCH/XHR SUCCESS ========================
+              | URL: /go/agame/resource/banner?bannerid=aclos_logo
+              | BASEURL: https://api.val.qq.com
+              | SEQ：1793087801612-8404
+              | REQUEST： {"method":"get","baseURL":"https://api.val.qq.com","url":"/go/agame/resource/banner?bannerid=aclos_logo","finalLocalCacheId":"https://api.val.qq.com/go/agame/resource/banneraclos_logo&get&from=renderer","params":{"seq":"1793087801612-8404","source":"ab","ts":1793087801,"sig":"fb3f************************55c5"},"headers":{"application":"ACLOS","caller":"aclos","version":"2.17.3"}}
+              | RESPONSE： {"result":0,"msg":"","err_msg":"","req_id":"9534d159-820b-473d-9929-7683b53e4544","data":[{"imgUrl":"https://mval.qpic.cn/common/8937a445e45c2ecd698390fe4b649ec6.png/0","bigImgUrl":"","intent":" ?e_code=109","title":" ","contentId":"mlol-58","memo":"","isVideo":false,"vid":"","adType":"","video":"","taskName":"主页logo","activityStartTime":"2026-04-13 21:36:33","activityEndTime":"2029-04-01 00:00:00","activityCountDownEndTime":""}]}
+              =========================== ACLOS FETCH/XHR END =========================
+              
+[10-27 17:56:42.709] [info]  
+              ======================== ACLOS FETCH/XHR SUCCESS ========================
+              | URL: /go/aclos-common/report/tlog
+              | BASEURL: https://api.val.qq.com
+              | SEQ：1793087801627-545
+              | REQUEST： {"method":"post","baseURL":"https://api.val.qq.com","url":"/go/aclos-common/report/tlog","data":{"eventId":"ACLOS_CLIENT_START_LOG","value":"{\"versionCode\":\"2.17.3\",\"channelID\":\"0\",\"caller\":\"aclos\",\"startup_time\":5136,\"startup_time_fls\":21651,\"startup_time_fas\":7698}","extra":"{}"},"params":{"seq":"1793087801627-545","source":"ab","ts":1793087801,"sig":"3c5e************************b86e"},"headers":{"application":"ACLOS","caller":"aclos","version":"2.17.3"}}
+              | RESPONSE： {"result":0,"msg":"","err_msg":"","req_id":"ac6306ee-9a93-442d-a1fe-2e72a9963bcc"}
+              =========================== ACLOS FETCH/XHR END =========================
+              
+[10-27 17:56:42.757] [info]  
+              ======================== ACLOS FETCH/XHR SUCCESS ========================
+              | URL: /go/agame/resource/banner?bannerid=aclos_background_v2
+              | BASEURL: https://api.val.qq.com
+              | SEQ：1793087801607-5032
+              | REQUEST： {"method":"get","baseURL":"https://api.val.qq.com","url":"/go/agame/resource/banner?bannerid=aclos_background_v2","finalLocalCacheId":"https://api.val.qq.com/go/agame/resource/banneraclos_background_v2&get&from=renderer","params":{"seq":"1793087801607-5032","source":"ab","ts":1793087801,"sig":"e964************************ba0d"},"headers":{"application":"ACLOS","caller":"aclos","version":"2.17.3"}}
+              | RESPONSE： {"result":0,"msg":"","err_msg":"","req_id":"f9ab34eb-d63a-441f-af12-c59baf31955d","data":[{"imgUrl":"https://mval.qpic.cn/common/5f2dcefb2a7594e9047c49cebb83b128.jpg/0","bigImgUrl":"","intent":" ?e_code=","title":" ","contentId":"mlol-12","memo":"","isVideo":false,"vid":"","adType":"","video":"","taskName":"冠军更新现已上线","activityStartTime":"2026-09-23 10:19:52","activityEndTime":"2027-09-01 00:00:00","activityCountDownEndTime":""}]}
+              =========================== ACLOS FETCH/XHR END =========================
+              
+[10-27 17:56:43.733] [info]  UIExceptionCheck ACLOS_MAIN_WINDOW zoomlevel, 0
+[10-27 17:56:43.742] [info]  
+              ======================== ACLOS FETCH/XHR SUCCESS ========================
+              | URL: /go/aclos-common/report/tlog
+              | BASEURL: https://api.val.qq.com
+              | SEQ：1793087802461-4527
+              | REQUEST： {"method":"post","baseURL":"https://api.val.qq.com","url":"/go/aclos-common/report/tlog","data":{"eventId":"ACLOS_MAIN_WINDOW_SHOW_TIME","value":"{\"versionCode\":\"2.17.3\",\"channelID\":\"0\",\"caller\":\"aclos\",\"costTime\":5723}","extra":"{}"},"params":{"seq":"1793087802461-4527","source":"ab","ts":1793087802,"sig":"8a30************************329b"},"headers":{"application":"ACLOS","caller":"aclos","version":"2.17.3"}}
+              | RESPONSE： {"result":0,"msg":"","err_msg":"","req_id":"8f116a4a-2061-4336-ab7a-33ab65540022"}
+              =========================== ACLOS FETCH/XHR END =========================
+              
+[10-27 17:56:43.746] [info]  
+              ======================== ACLOS FETCH/XHR SUCCESS ========================
+              | URL: /go/aclos-common/report/tlog
+              | BASEURL: https://api.val.qq.com
+              | SEQ：1793087802569-635
+              | REQUEST： {"method":"post","baseURL":"https://api.val.qq.com","url":"/go/aclos-common/report/tlog","data":{"eventId":"ACLOS_MAIN_WINDOW_FCP","value":"{\"versionCode\":\"2.17.3\",\"channelID\":\"0\",\"caller\":\"aclos\",\"costTime\":2563.5}","extra":"{}"},"params":{"seq":"1793087802569-635","source":"ab","ts":1793087802,"sig":"709e************************a8d0"},"headers":{"application":"ACLOS","caller":"aclos","version":"2.17.3"}}
+              | RESPONSE： {"result":0,"msg":"","err_msg":"","req_id":"65c36e84-fa0b-4d3d-9cf4-6c2cd32284c8"}
+              =========================== ACLOS FETCH/XHR END =========================
+              
+[10-27 17:56:43.749] [info]  
+              ======================== ACLOS FETCH/XHR SUCCESS ========================
+              | URL: /go/aclos-common/report/tlog
+              | BASEURL: https://api.val.qq.com
+              | SEQ：1793087802578-6313
+              | REQUEST： {"method":"post","baseURL":"https://api.val.qq.com","url":"/go/aclos-common/report/tlog","data":{"eventId":"ACLOS_MAIN_WINDOW_LCP","value":"{\"versionCode\":\"2.17.3\",\"channelID\":\"0\",\"caller\":\"aclos\",\"costTime\":2596.399}","extra":"{}"},"params":{"seq":"1793087802578-6313","source":"ab","ts":1793087802,"sig":"5a5a************************db16"},"headers":{"application":"ACLOS","caller":"aclos","version":"2.17.3"}}
+              | RESPONSE： {"result":0,"msg":"","err_msg":"","req_id":"3f0db640-115e-482a-b784-0f7d8dc56802"}
+              =========================== ACLOS FETCH/XHR END =========================
+              
+[10-27 17:56:43.859] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=GetSession params={}
+[10-27 17:56:44.624] [info]  BrowserViewStore.Dialog did-finish-load
+[10-27 17:56:45.122] [info]  get diagnose_tool_config :>> response : {
+  required_dx_level: '0',
+  hardwares: {
+    cpu_cores: '0',
+    cpu_logical_processors: '0',
+    gpu_deticated_memory: '0',
+    ram: '0'
+  },
+  crash_times: '2'
+}
+[10-27 17:56:45.486] [info]  注销所有快捷键
+[10-27 17:56:46.910] [info]  ACLOS SYSTEMINFOMATION :>> {
+  SYS_OS_PLATFORM: 'Windows',
+  SYS_OS_RELEASE: '10.0.19045',
+  SYS_OS_DISTRO: '',
+  SYS_OS_BUILD: '',
+  SYS_OS_ARCH: 'x64',
+  SYS_CPU_MANUFACTURER: '',
+  SYS_CPU_BRAND: '',
+  SYS_CPU_CORES: 11,
+  SYS_CPU_PHYSICALCORES: 11,
+  SYS_GRAPHICS_COUNT: 0,
+  SYS_GRAPHICS_MAIN_VRAM: 'NaNGB',
+  SYS_GRAPHICS_ALLINFO: '[]',
+  SYS_DISPLAY_COUNT: 1,
+  SYS_DISPLAY_MAIN_X: 0,
+  SYS_DISPLAY_MAIN_Y: 0,
+  SYS_DISPLAY_ALLINFO: '[{"vendor":"","model":"","main":true,"sizeX":null,"sizeY":null,"resolutionX":0,"resolutionY":0,"pixelDepth":null,"currentResX":0,"currentResY":0,"positionX":0,"positionY":0}]',
+  SYS_FS_COUNT: 0,
+  SYS_FS_ALLINFO: '[]',
+  SYS_MEM_TOTAL: '18GB',
+  SYS_MEM_FREE: '3.81GB',
+  SYS_TIME_CURRENT: 1793087806873,
+  SYS_TIME_TIMEZONE: 'GMT+1000',
+  SYS_TIME_TIMEZONENAME: 'Australia/Brisbane',
+  SYS_INSTALL_DRIVELETTER: 'C:\\',
+  SYS_INSTALL_PATH: 'C:\\users\\guanxiaoqi\\Desktop\\ACLOS'
+}
+[10-27 17:56:47.595] [info]  global?.BaseConfig?.SetupDevTools false
+[10-27 17:56:49.135] [info]  注销所有快捷键
+[10-27 17:56:49.431] [info]  [Info] TGAProxyImpl::IpcThreadFun: WaitForSingleObject ret=258
+[10-27 17:56:50.436] [info]  [Info] TGAProxyImpl::LaunchGameProxy:path=C:\users\guanxiaoqi\Desktop\ACLOS\Proxy\AclosGameProxy.exe cmdLine= --start_by=aclos --aclos_version=2.17.3 --enable_client_ini=false --launcher_start_ts=1793087779967 --aclos_start_ts=1793087793920
+[10-27 17:56:51.271] [info]  global?.BaseConfig?.SetupDevTools false
+[10-27 17:56:51.939] [info]  注销所有快捷键
+[10-27 17:56:55.352] [info]  global?.BaseConfig?.SetupDevTools false
+[10-27 17:56:56.639] [info]  [LU]checkLauncherUpdates
+[10-27 17:56:56.644] [info]  [Error] TGAProxyImpl::CallGameProxy failed:not connected, request cached, funcName=GetSimpleDeviceId params={}
+[10-27 17:57:00.553] [info]  [Info] TGAProxyImpl::IpcThreadFun: WaitForSingleObject ret=258
+[10-27 17:57:00.580] [info]  注销所有快捷键
+[10-27 17:57:01.556] [info]  [Info] TGAProxyImpl::LaunchGameProxy:path=C:\users\guanxiaoqi\Desktop\ACLOS\Proxy\AclosGameProxy.exe cmdLine= --start_by=aclos --aclos_version=2.17.3 --enable_client_ini=false --launcher_start_ts=1793087779967 --aclos_start_ts=1793087793920
+[10-27 17:57:04.543] [info]  global?.BaseConfig?.SetupDevTools false
+[10-27 17:57:06.491] [info]  udpPingBatch targetCount=16 ret={"callErrorCode":0,"callResult":0,"results":[{"host":"alpha1-cq-gp1-mix4.val.qq.com","port":8181,"resolvedIp":"113.250.7.125","status":0,"avgRttMs":353.61871337890625,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-cq-gp2-mix3-new.val.qq.com","port":8181,"resolvedIp":"113.250.2.160","status":0,"avgRttMs":350.1996154785156,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-cq-gp3-mix1-new.val.qq.com","port":8181,"resolvedIp":"113.250.170.206","status":0,"avgRttMs":351.0384521484375,"packetLossRate":10,"succeededCount":9,"totalCount":10},{"host":"alpha1-cq-gp4-mix2.val.qq.com","port":8181,"resolvedIp":"219.152.233.227","status":0,"avgRttMs":350.0582275390625,"packetLossRate":10,"succeededCount":9,"totalCount":10},{"host":"alpha1-gz-gp1-mix4.val.qq.com","port":8181,"resolvedIp":"183.60.79.102","status":0,"avgRttMs":336.1294860839844,"packetLossRate":20,"succeededCount":8,"totalCount":10},{"host":"alpha1-gz-gp2-mix3-new.val.qq.com","port":8181,"resolvedIp":"183.60.79.107","status":0,"avgRttMs":333.8475646972656,"packetLossRate":30,"succeededCount":7,"totalCount":10},{"host":"alpha1-gz-gp3-mix1-new.val.qq.com","port":8181,"resolvedIp":"183.47.120.158","status":0,"avgRttMs":341.6807861328125,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-gz-gp4-mix2.val.qq.com","port":8181,"resolvedIp":"183.47.102.218","status":0,"avgRttMs":333.731201171875,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-nj-gp1-mix4.val.qq.com","port":8181,"resolvedIp":"49.65.30.206","status":0,"avgRttMs":328.6004943847656,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-nj-gp2-mix3-new.val.qq.com","port":8181,"resolvedIp":"58.217.132.82","status":0,"avgRttMs":330.1560974121094,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-nj-gp3-mix1-new.val.qq.com","port":8181,"resolvedIp":"49.65.30.210","status":0,"avgRttMs":342.0377197265625,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-nj-gp4-mix2.val.qq.com","port":8181,"resolvedIp":"49.65.30.102","status":0,"avgRttMs":325.7558898925781,"packetLossRate":10,"succeededCount":9,"totalCount":10},{"host":"alpha1-tj-gp1-mix4.val.qq.com","port":8181,"resolvedIp":"61.181.204.106","status":0,"avgRttMs":326.82965087890625,"packetLossRate":40,"succeededCount":6,"totalCount":10},{"host":"alpha1-tj-gp2-mix3-new.val.qq.com","port":8181,"resolvedIp":"116.130.220.99","status":0,"avgRttMs":385.5069885253906,"packetLossRate":10,"succeededCount":9,"totalCount":10},{"host":"alpha1-tj-gp3-mix1-new.val.qq.com","port":8181,"resolvedIp":"125.36.181.197","status":0,"avgRttMs":355.8105773925781,"packetLossRate":30,"succeededCount":7,"totalCount":10},{"host":"alpha1-tj-gp4-mix2.val.qq.com","port":8181,"resolvedIp":"116.130.224.180","status":0,"avgRttMs":375.752685546875,"packetLossRate":0,"succeededCount":10,"totalCount":10}]}
+[10-27 17:57:06.494] [info]  [udpPingBatch] targetCount=16, callResult=0
+[10-27 17:57:06.497] [info]  [INFO] batchDetection (boost) end
+[10-27 17:57:06.498] [info]  [networkProbe] UDP 16 个目标异常，进行重试
+[10-27 17:57:06.501] [info]  [INFO] batchDetection start:  [
+  { domain: 'alpha1-cq-gp1-mix4.val.qq.com', port: 8181 },
+  { domain: 'alpha1-cq-gp2-mix3-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-cq-gp3-mix1-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-cq-gp4-mix2.val.qq.com', port: 8181 },
+  { domain: 'alpha1-gz-gp1-mix4.val.qq.com', port: 8181 },
+  { domain: 'alpha1-gz-gp2-mix3-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-gz-gp3-mix1-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-gz-gp4-mix2.val.qq.com', port: 8181 },
+  { domain: 'alpha1-nj-gp1-mix4.val.qq.com', port: 8181 },
+  { domain: 'alpha1-nj-gp2-mix3-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-nj-gp3-mix1-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-nj-gp4-mix2.val.qq.com', port: 8181 },
+  { domain: 'alpha1-tj-gp1-mix4.val.qq.com', port: 8181 },
+  { domain: 'alpha1-tj-gp2-mix3-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-tj-gp3-mix1-new.val.qq.com', port: 8181 },
+  { domain: 'alpha1-tj-gp4-mix2.val.qq.com', port: 8181 }
+]
+[10-27 17:57:06.505] [info]  [from DiagnoseSDK] [UdpPingBatch] wFolderPath = C:\users\guanxiaoqi\Desktop\ACLOS\Launcher\resources\app.asar.unpacked\node_modules\@tencent\diagnose-tool-addon\build\Release\
+[10-27 17:57:07.340] [info]  30000 wait over
+[10-27 17:57:07.341] [info]  getDiagnoseToolConfig: key=required_dx_level value=0
+[10-27 17:57:07.342] [info]  [checkDxLevel] get config failed, do not check
+[10-27 17:57:07.342] [info]  getDiagnoseToolConfig: key=hardwares value=[object Object]
+[10-27 17:57:07.342] [info]  [checkHardware] get config failed, do not check
+[10-27 17:57:07.343] [info]  [diagnose]check over
+[10-27 17:57:11.667] [info]  [Info] TGAProxyImpl::IpcThreadFun: WaitForSingleObject ret=258
+[10-27 17:57:12.127] [info]  注销所有快捷键
+[10-27 17:57:12.704] [info]  [Info] TGAProxyImpl::LaunchGameProxy:path=C:\users\guanxiaoqi\Desktop\ACLOS\Proxy\AclosGameProxy.exe cmdLine= --start_by=aclos --aclos_version=2.17.3 --enable_client_ini=false --launcher_start_ts=1793087779967 --aclos_start_ts=1793087793920
+[10-27 17:57:14.642] [info]  global?.BaseConfig?.SetupDevTools false
+[10-27 17:57:22.769] [info]  [Info] TGAProxyImpl::IpcThreadFun: WaitForSingleObject ret=258
+[10-27 17:57:22.830] [info]  注销所有快捷键
+[10-27 17:57:23.773] [info]  [Info] TGAProxyImpl::LaunchGameProxy:path=C:\users\guanxiaoqi\Desktop\ACLOS\Proxy\AclosGameProxy.exe cmdLine= --start_by=aclos --aclos_version=2.17.3 --enable_client_ini=false --launcher_start_ts=1793087779967 --aclos_start_ts=1793087793920
+[10-27 17:57:23.841] [info]  global?.BaseConfig?.SetupDevTools false
+[10-27 17:57:25.563] [info]  注销所有快捷键
+[10-27 17:57:31.854] [info]  udpPingBatch targetCount=16 ret={"callErrorCode":0,"callResult":0,"results":[{"host":"alpha1-cq-gp1-mix4.val.qq.com","port":8181,"resolvedIp":"113.250.7.125","status":0,"avgRttMs":351.2381896972656,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-cq-gp2-mix3-new.val.qq.com","port":8181,"resolvedIp":"113.250.2.160","status":0,"avgRttMs":350.3771057128906,"packetLossRate":10,"succeededCount":9,"totalCount":10},{"host":"alpha1-cq-gp3-mix1-new.val.qq.com","port":8181,"resolvedIp":"113.250.170.206","status":0,"avgRttMs":359.02880859375,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-cq-gp4-mix2.val.qq.com","port":8181,"resolvedIp":"219.152.233.227","status":0,"avgRttMs":351.39825439453125,"packetLossRate":20,"succeededCount":8,"totalCount":10},{"host":"alpha1-gz-gp1-mix4.val.qq.com","port":8181,"resolvedIp":"183.60.79.102","status":0,"avgRttMs":331.21331787109375,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-gz-gp2-mix3-new.val.qq.com","port":8181,"resolvedIp":"183.60.79.107","status":0,"avgRttMs":329.8096618652344,"packetLossRate":10,"succeededCount":9,"totalCount":10},{"host":"alpha1-gz-gp3-mix1-new.val.qq.com","port":8181,"resolvedIp":"183.47.120.158","status":0,"avgRttMs":331.3685607910156,"packetLossRate":10,"succeededCount":9,"totalCount":10},{"host":"alpha1-gz-gp4-mix2.val.qq.com","port":8181,"resolvedIp":"183.47.102.218","status":0,"avgRttMs":333.62518310546875,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-nj-gp1-mix4.val.qq.com","port":8181,"resolvedIp":"49.65.30.206","status":0,"avgRttMs":336.1073303222656,"packetLossRate":10,"succeededCount":9,"totalCount":10},{"host":"alpha1-nj-gp2-mix3-new.val.qq.com","port":8181,"resolvedIp":"58.217.132.82","status":0,"avgRttMs":325.85089111328125,"packetLossRate":20,"succeededCount":8,"totalCount":10},{"host":"alpha1-nj-gp3-mix1-new.val.qq.com","port":8181,"resolvedIp":"49.65.30.210","status":0,"avgRttMs":334.0613708496094,"packetLossRate":20,"succeededCount":8,"totalCount":10},{"host":"alpha1-nj-gp4-mix2.val.qq.com","port":8181,"resolvedIp":"49.65.30.102","status":0,"avgRttMs":331.84210205078125,"packetLossRate":10,"succeededCount":9,"totalCount":10},{"host":"alpha1-tj-gp1-mix4.val.qq.com","port":8181,"resolvedIp":"61.181.204.106","status":0,"avgRttMs":314.85888671875,"packetLossRate":20,"succeededCount":8,"totalCount":10},{"host":"alpha1-tj-gp2-mix3-new.val.qq.com","port":8181,"resolvedIp":"116.130.220.99","status":0,"avgRttMs":386.01141357421875,"packetLossRate":0,"succeededCount":10,"totalCount":10},{"host":"alpha1-tj-gp3-mix1-new.val.qq.com","port":8181,"resolvedIp":"125.36.181.197","status":0,"avgRttMs":323.04132080078125,"packetLossRate":40,"succeededCount":6,"totalCount":10},{"host":"alpha1-tj-gp4-mix2.val.qq.com","port":8181,"resolvedIp":"116.130.224.180","status":0,"avgRttMs":368.791015625,"packetLossRate":0,"succeededCount":10,"totalCount":10}]}
+[10-27 17:57:31.858] [info]  [udpPingBatch] targetCount=16, callResult=0
+[10-27 17:57:31.862] [info]  [INFO] batchDetection (boost) end
+[10-27 17:57:31.867] [info]  [networkProbe] 面板数据: [{"name":"南京","latency":325},{"name":"广州","latency":329},{"name":"天津","latency":314},{"name":"重庆","latency":350}]
+[10-27 17:57:31.869] [info]  [networkProbe] pushPanelDataToRenderer to renderer
+[10-27 17:57:31.870] [info]  [networkProbe] 拨测结果已缓存(16条)，等待登录后上报
+[10-27 17:57:31.872] [info]  [networkProbe] 拨测完成
+[10-27 17:57:33.882] [info]  [Info] TGAProxyImpl::IpcThreadFun: WaitForSingleObject ret=258
+[10-27 17:57:34.884] [info]  [Info] TGAProxyImpl::IpcThreadFun: restart times exceeded
+[10-27 17:57:40.619] [info]  global?.BaseConfig?.SetupDevTools false
+[10-27 17:57:43.297] [info]  注销所有快捷键
+[10-27 17:58:03.835] [info]  global?.BaseConfig?.SetupDevTools false
+[10-27 17:58:04.344] [info]  注销所有快捷键
+[10-27 17:58:05.362] [info]  global?.BaseConfig?.SetupDevTools false
