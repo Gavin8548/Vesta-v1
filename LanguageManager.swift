@@ -91,11 +91,13 @@ nonisolated enum L10nKey: String, Hashable, CaseIterable, Sendable {
     case membershipPay, membershipHaveKey, membershipKeyPlaceholder
     case vestaAuthSubtitle, authTabAccount, authTabKey, authGoogle, authOr
     case authEmail, authPhone, authEmailPlaceholder, authSendLink, authPhonePlaceholder, authGetCode
-    case authEmailCode, authConfirmLogin, authCodeInvalid
+    case authEmailCode, authConfirmLogin, authCodeInvalid, authResendCode, authResendWait
+    case authSendFailed, authCodeRejected, authNetworkFailed, checkoutNeedsAccount
     case authKeyHint, authKeyPlaceholder, authActivate, authUnavailable, authAppleNoSync, authAppleFailed
     case emailLoginTitle, emailLoginSubtitle, emailLoginPlaceholder, emailLoginSend
     case chooseCountry, countrySearchPrompt, phoneLoginTitle
     case accountSettings, accountSection, accountSignedOut, accountSignIn, accountSignedIn, accountSignOut
+    case accountSignOutConfirmTitle, accountSignOutConfirmBody, accountSignOutConfirm
     case profileTitle, profileUsername, profileUsernamePrompt, profileBirthday, profileSave, profileSaved, profileChoosePhoto, profileSignInFirst
     case supabaseNotConfigured, supabaseAwaitConfirm
     case serviceSection, licenseManageSection, restorePurchases, upgradeLifetime
@@ -104,6 +106,7 @@ nonisolated enum L10nKey: String, Hashable, CaseIterable, Sendable {
     case accountTrialDays, lifetimeBadge, expiredBadge
     case enterSavedLicense, licenseRestoredLocal, licenseRestoreEmpty
     case deviceIDTitle, deviceIDHint, deviceIDCopy, deviceIDCopied, deviceIDUnavailable
+    case deviceSelfUnbind, deviceSelfUnbindTitle, deviceSelfUnbindBody, deviceSelfUnbindConfirm, deviceUnbindCooldown, deviceUnbindDone
     case deviceBindTitle, deviceBoundElsewhere, deviceBoundOtherEmail, deviceBindFailed
     case storageSection, storageUsed, storageCache, storageRefresh, storageClearCache, storageCleared
     case archiveExport, archiveImport, archiveImportConfirm, archiveExportDone, archiveImportDone, archiveFailed
@@ -580,6 +583,12 @@ nonisolated enum L10n {
         .authEmailCode: ("请输入 6 位邮箱验证码", "Enter the 6-digit email code"),
         .authConfirmLogin: ("确认并登录", "Confirm and sign in"),
         .authCodeInvalid: ("请输入正确的 6 位验证码", "Enter the 6-digit code"),
+        .authResendCode: ("重新发送验证码", "Resend code"),
+        .authResendWait: ("%d 秒后可重新发送", "Resend in %d seconds"),
+        .authSendFailed: ("验证码没有发出，请稍后再试。", "The code could not be sent. Try again shortly."),
+        .authCodeRejected: ("验证码不正确或已过期，请重新发送。", "That code is incorrect or expired. Send a new one."),
+        .authNetworkFailed: ("网络没有连上，请检查网络后再试。", "The network is unavailable. Check the connection and try again."),
+        .checkoutNeedsAccount: ("请先用邮箱登录。付款页需要当前账号的邮箱，才能把订单记到你名下。", "Sign in with email first. Checkout needs that address so the order is attached to this account."),
         .authPhonePlaceholder: ("请输入手机号", "Enter your phone number"),
         .authGetCode: ("获取短信验证码", "Send an SMS code"),
         .authKeyHint: ("如果您已在 Stripe 网页端完成购买，可直接输入兑换码激活：", "If you already paid on the Stripe page, enter the code here:"),
@@ -601,6 +610,9 @@ nonisolated enum L10n {
         .accountSignIn: ("去登录 / 激活", "Sign In / Activate"),
         .accountSignedIn: ("已登录", "Signed in"),
         .accountSignOut: ("退出登录", "Sign Out"),
+        .accountSignOutConfirmTitle: ("确认退出登录？", "Sign out?"),
+        .accountSignOutConfirmBody: ("退出后将无法同步会员状态和站内消息", "Membership status and messages will not sync after you sign out."),
+        .accountSignOutConfirm: ("确定退出", "Sign Out"),
         .profileTitle: ("个人信息", "Profile"),
         .profileUsername: ("昵称", "Name"),
         .profileUsernamePrompt: ("输入昵称，可以使用 #、★、_ 等符号", "Enter a name. Symbols such as #, ★, and _ are allowed"),
@@ -614,7 +626,7 @@ nonisolated enum L10n {
         .serviceSection: ("当前服务与授权", "Plan and License"),
         .licenseManageSection: ("授权管理", "License"),
         .restorePurchases: ("恢复历史购买", "Restore Purchases"),
-        .upgradeLifetime: ("立即升级为 Vesta Pro 终身版 ($AUD 99.99)", "Upgrade to Vesta Pro Lifetime ($AUD 99.99)"),
+        .upgradeLifetime: ("立即升级为 Vesta Pro 终身版 (A$29.99)", "Upgrade to Vesta Pro Lifetime (A$29.99)"),
         .serviceTrialTitle: ("Vesta Pro 试用版", "Vesta Pro Trial"),
         .serviceLifetimeTitle: ("Vesta Pro 终身永久授权", "Vesta Pro Lifetime"),
         .serviceExpiredTitle: ("试用期已结束", "Trial Ended"),
@@ -628,12 +640,18 @@ nonisolated enum L10n {
         .licenseRestoredLocal: ("已重新读到这台 Mac 上保存的激活码。在线商店没有回传订单。", "The license key saved on this Mac was read again. The store has not confirmed an order."),
         .licenseRestoreEmpty: ("这台 Mac 上没有已保存的激活码，云端账单也还没有接入。", "No license key is saved on this Mac, and cloud receipts are not connected."),
         .deviceIDTitle: ("当前电脑机器码", "Device ID"),
-        .deviceIDHint: ("登录或激活时会把账号和这台 Mac 绑定。换机请联系客服解绑。", "Sign-in and activation bind the account to this Mac. Contact support to move it."),
+        .deviceIDHint: ("登录或刷新时会把账号和这台 Mac 绑定。每 30 天可自助换机 1 次。", "Sign-in and refresh bind this account to one Mac. You can move it yourself once every 30 days."),
         .deviceIDCopy: ("复制机器码", "Copy Device ID"),
         .deviceIDCopied: ("机器码已复制", "Device ID copied"),
         .deviceIDUnavailable: ("读不到这台 Mac 的硬件序列号", "This Mac's hardware serial number could not be read"),
+        .deviceSelfUnbind: ("自助换机解绑", "Move to another Mac"),
+        .deviceSelfUnbindTitle: ("确认自助换机解绑？", "Move this account to another Mac?"),
+        .deviceSelfUnbindBody: ("解绑后当前 Mac 将恢复未激活状态，可在新 Mac 上重新登录绑定；为防滥用，每 30 天可自助换机 1 次", "This Mac will be unbound. Sign in on the new Mac to bind it. To limit abuse, you can do this once every 30 days."),
+        .deviceSelfUnbindConfirm: ("确定解绑", "Unbind"),
+        .deviceUnbindCooldown: ("每 30 天只能自助换机 1 次，请稍后再试。", "You can move this account once every 30 days. Try again later."),
+        .deviceUnbindDone: ("已解绑。当前 Mac 不再占用这个账号，可以在新 Mac 上重新登录绑定。", "Unbound. This Mac no longer holds the account, so you can sign in on a new Mac."),
         .deviceBindTitle: ("无法激活", "Cannot activate"),
-        .deviceBoundElsewhere: ("该账号已在其他设备激活，如需换机请联系客服解绑", "This account is already activated on another device. Contact support to unbind it."),
+        .deviceBoundElsewhere: ("该账号已绑定其他 Mac，请先在原设备解绑或点击下方自助换机解绑", "This account is bound to another Mac. Unbind it there, or use the self-service button below."),
         .deviceBoundOtherEmail: ("这台 Mac 已绑定其他账号，不能再用新邮箱激活。", "This Mac is already bound to another account."),
         .deviceBindFailed: ("没能把这台 Mac 写入授权记录，这次没有激活。", "This Mac could not be saved in the license record, so it was not activated."),
         .storageSection: ("容器存储", "Container Storage"),

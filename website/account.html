@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>账户 — Vesta</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth-client.js"></script>
+  <link rel="stylesheet" href="membership.css" />
+</head>
+<body>
+  <main class="card">
+    <div class="row spread">
+      <p class="mark">Vesta</p>
+      <a href="/messages">消息</a>
+    </div>
+    <h1>账户</h1>
+    <p id="email">正在确认登录状态</p>
+    <p id="device">正在读取机器码绑定</p>
+    <div class="row">
+      <button type="button" id="unbind" class="danger">自助换机解绑</button>
+      <button type="button" id="sign-out" class="secondary">退出登录</button>
+    </div>
+    <p id="status"></p>
+  </main>
+  <script>
+    const emailNode = document.getElementById("email");
+    const deviceNode = document.getElementById("device");
+    const statusNode = document.getElementById("status");
+    let client;
+    let token = "";
+
+    async function authorized(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+      headers.set("authorization", `Bearer ${token}`);
+      if (options.body) headers.set("content-type", "application/json");
+      const response = await fetch(path, { ...options, headers, cache: "no-store" });
+      const payload = await response.json();
+      if (!response.ok) {
+        const error = new Error(payload.message || payload.error || "请求没有完成");
+        error.payload = payload;
+        error.status = response.status;
+        throw error;
+      }
+      return payload;
+    }
+
+    function renderDevice(payload) {
+      if (payload.bound) {
+        deviceNode.textContent = "该账号已绑定 1 台 Mac。";
+      } else {
+        deviceNode.textContent = "当前没有绑定 Mac。在 Mac 客户端登录后会自动绑定这台电脑。";
+      }
+      if (payload.cooldownUntil) {
+        statusNode.textContent = "每 30 天只能自助换机 1 次，下次可在 " + new Date(payload.cooldownUntil).toLocaleString() + " 之后。";
+      }
+    }
+
+    async function start() {
+      const config = await fetch("/api/public-config").then((response) => response.json());
+      client = window.vestaCreateClient(config.supabaseUrl, config.supabaseKey);
+      const { data } = await client.auth.getSession();
+      if (!data.session?.access_token) {
+        window.location.replace("/login?next=/account");
+        return;
+      }
+      token = data.session.access_token;
+      emailNode.textContent = data.session.user.email || "已登录";
+      renderDevice(await authorized("/api/membership/device"));
+    }
+
+    document.getElementById("unbind").addEventListener("click", async () => {
+      const accepted = await window.vestaConfirm({
+        title: "确认自助换机解绑？",
+        body: "解绑后当前 Mac 将恢复未激活状态，可在新 Mac 上重新登录绑定；为防滥用，每 30 天可自助换机 1 次",
+        confirmLabel: "确定解绑"
+      });
+      if (!accepted) return;
+      try {
+        await authorized("/api/membership/unbind-device", { method: "POST", body: "{}" });
+        statusNode.textContent = "已解绑。可以在新的 Mac 上重新登录绑定。";
+        renderDevice(await authorized("/api/membership/device"));
+      } catch (error) {
+        statusNode.textContent = friendlyDevice(error);
+      }
+    });
+
+    document.getElementById("sign-out").addEventListener("click", async () => {
+      const accepted = await window.vestaConfirmSignOut();
+      if (!accepted) return;
+      await client.auth.signOut();
+      window.location.replace("/login?next=/account");
+    });
+
+    function friendlyDevice(error) {
+      const code = error.payload?.code || error.payload?.error || "";
+      if (code === "cooldown") return "每 30 天只能自助换机 1 次，请稍后再试。";
+      if (code === "device_status_failed" || code === "unbind_failed" || code === "bind_failed") {
+        return "机器码服务暂时没有完成。请确认本机会员服务已启动后再试。";
+      }
+      const message = String(error.message || "");
+      if (/[\u4e00-\u9fff]/.test(message)) return message;
+      return "操作没有完成，请稍后再试。";
+    }
+
+    start().catch((error) => {
+      emailNode.textContent = friendlyDevice(error);
+    });
+  </script>
+</body>
+</html>

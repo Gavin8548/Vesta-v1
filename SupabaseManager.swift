@@ -19,7 +19,10 @@ final class SupabaseManager: ObservableObject {
         supabaseURL: endpoint,
         supabaseKey: "sb_publishable_iTo6Swk1IWG1xfVRYzp1tA_FQH84mgi",
         options: SupabaseClientOptions(
-            auth: SupabaseClientOptions.AuthOptions(storage: UserDefaultsAuthStorage())
+            auth: SupabaseClientOptions.AuthOptions(
+                storage: UserDefaultsAuthStorage(),
+                flowType: .implicit
+            )
         )
     )
 
@@ -38,13 +41,40 @@ final class SupabaseManager: ObservableObject {
             token: code,
             type: .email
         )
+        let session = try await client.auth.session
+        guard session.accessToken.isEmpty == false else {
+            throw URLError(.userAuthenticationRequired)
+        }
         let binding = await DeviceBinding.claim(email: email, licenseKey: "", markActivated: false)
-        if let error = DeviceBindingError.make(binding) {
+        if binding == .otherEmail {
             try? await client.auth.signOut()
-            throw error
+            isAuthenticated = false
+            currentUserEmail = nil
+            throw DeviceBindingError.otherEmail
         }
         isAuthenticated = true
-        currentUserEmail = email
+        currentUserEmail = session.user.email ?? email
+        await MembershipCenter.shared.refresh()
+        if binding == .unavailable || binding == .notSaved {
+            MembershipCenter.shared.noteDevice(L10n.string(.deviceBindFailed, language: L10n.savedLanguage()))
+        }
+    }
+
+    /// 用本地已保存的 Supabase 会话恢复登录状态。没有会话就保持未登录，不当作已激活。
+    func restoreSession() async {
+        do {
+            let session = try await client.auth.session
+            guard session.accessToken.isEmpty == false else {
+                isAuthenticated = false
+                currentUserEmail = nil
+                return
+            }
+            isAuthenticated = true
+            currentUserEmail = session.user.email
+        } catch {
+            isAuthenticated = false
+            currentUserEmail = nil
+        }
     }
 
     // 3. 退出登录
@@ -56,6 +86,8 @@ final class SupabaseManager: ObservableObject {
         }
         isAuthenticated = false
         currentUserEmail = nil
+        DeviceBinding.suppressAutoBind = false
+        MembershipCenter.shared.clearRemoteState()
     }
 
     @Published var profile: UserProfile?

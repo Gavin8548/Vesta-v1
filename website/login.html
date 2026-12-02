@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>登录 — Vesta</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth-client.js"></script>
+  <link rel="stylesheet" href="membership.css" />
+</head>
+<body>
+  <main class="card">
+    <p class="mark">Vesta</p>
+    <h1>登录后再购买</h1>
+    <p>使用账号邮箱收取 6 位数验证码。登录完成后会回到付款确认页。</p>
+    <form id="form">
+      <label>邮箱<input id="email" type="email" autocomplete="email" required /></label>
+      <label>验证码<input id="code" inputmode="numeric" maxlength="6" placeholder="发送后再填写" /></label>
+      <div class="row">
+        <button type="button" id="send">发送验证码</button>
+        <button type="submit" id="verify">登录并继续</button>
+      </div>
+    </form>
+    <p id="status"></p>
+  </main>
+  <script>
+    const status = document.getElementById("status");
+    const sendButton = document.getElementById("send");
+    const verifyButton = document.getElementById("verify");
+    const params = new URLSearchParams(window.location.search);
+    const next = safeNext(params.get("next"));
+    const cooldownKey = "vesta.otpCooldownUntil";
+    let client;
+    let verifying = false;
+    let timer = 0;
+
+    function safeNext(value) {
+      if (!value || !value.startsWith("/") || value.startsWith("//")) return "/checkout";
+      return value;
+    }
+
+    function remainingSeconds() {
+      const until = Number(sessionStorage.getItem(cooldownKey) || 0);
+      return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    }
+
+    function renderCooldown() {
+      const left = remainingSeconds();
+      if (left > 0) {
+        sendButton.disabled = true;
+        sendButton.textContent = left + "s 后重新发送";
+        return;
+      }
+      sessionStorage.removeItem(cooldownKey);
+      sendButton.disabled = !client;
+      sendButton.textContent = "发送验证码";
+      if (timer) {
+        window.clearInterval(timer);
+        timer = 0;
+      }
+    }
+
+    function startCooldown() {
+      sessionStorage.setItem(cooldownKey, String(Date.now() + 60000));
+      renderCooldown();
+      if (!timer) timer = window.setInterval(renderCooldown, 250);
+    }
+
+    function friendlyAuth(error, sending) {
+      const message = String(error?.message || "");
+      const lower = message.toLowerCase();
+      if (rateLimited(error)) return "发送太频繁，请 60 秒后再试。";
+      if (!sending && (lower.includes("token") || lower.includes("otp") || lower.includes("invalid") || lower.includes("expired"))) {
+        return "验证码不正确或已过期，请重新发送。";
+      }
+      if (lower.includes("network") || lower.includes("failed to fetch") || lower.includes("load failed") || lower.includes("offline")) return "网络没有连上，请稍后再试。";
+      if (/[\u4e00-\u9fff]/.test(message)) return message;
+      return sending ? "验证码没有发出，请稍后再试。" : "登录没有完成，请稍后再试。";
+    }
+
+    function rateLimited(error) {
+      const message = String(error?.message || "").toLowerCase();
+      return error?.status === 429 || message.includes("rate") || message.includes("once every") || message.includes("security purposes");
+    }
+
+    async function ready() {
+      const config = await fetch("/api/public-config").then((response) => response.json());
+      if (!config.supabaseKey) throw new Error("服务器还没有配置可公开的 Supabase key。");
+      client = window.vestaCreateClient(config.supabaseUrl, config.supabaseKey);
+      renderCooldown();
+      const { data } = await client.auth.getSession();
+      if (data.session?.user) window.location.replace(next);
+    }
+
+    sendButton.addEventListener("click", async () => {
+      if (sendButton.disabled || remainingSeconds() > 0) return;
+      status.textContent = "";
+      const email = document.getElementById("email").value.trim();
+      if (!email || !email.includes("@")) {
+        status.textContent = "请先填写有效邮箱。";
+        return;
+      }
+      sendButton.disabled = true;
+      try {
+        const { error } = await client.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: true }
+        });
+        if (error) throw error;
+        startCooldown();
+        status.textContent = "验证码已发送，请查看邮箱。60 秒内不能重复发送。";
+      } catch (error) {
+        if (rateLimited(error) || remainingSeconds() > 0) startCooldown();
+        else sendButton.disabled = false;
+        status.textContent = friendlyAuth(error, true);
+      }
+    });
+
+    document.getElementById("form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (verifying) return;
+      status.textContent = "";
+      const email = document.getElementById("email").value.trim();
+      const token = document.getElementById("code").value.replace(/\D/g, "");
+      if (!email || !email.includes("@")) {
+        status.textContent = "请先填写有效邮箱。";
+        return;
+      }
+      if (token.length !== 6) {
+        status.textContent = "请输入刚收到的 6 位验证码。";
+        return;
+      }
+      verifying = true;
+      verifyButton.disabled = true;
+      try {
+        const { data, error } = await client.auth.verifyOtp({ email, token, type: "email" });
+        if (error) throw error;
+        if (!data?.session?.access_token) {
+          throw new Error("验证码没有完成核销，登录会话没有建立。");
+        }
+        const saved = await client.auth.getSession();
+        if (saved.error || !saved.data.session?.access_token) {
+          throw new Error("验证码已核销，但登录状态没有保存。请等倒计时结束后重新发送。");
+        }
+        window.location.replace(next);
+      } catch (error) {
+        verifying = false;
+        verifyButton.disabled = false;
+        status.textContent = friendlyAuth(error, false);
+      }
+    });
+
+    if (remainingSeconds() > 0) timer = window.setInterval(renderCooldown, 250);
+    renderCooldown();
+    ready().catch((error) => {
+      status.textContent = error.message || "登录页没有就绪";
+    });
+  </script>
+</body>
+</html>

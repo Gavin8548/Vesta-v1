@@ -374,6 +374,9 @@
           <a class="nav-link" href="#steam" data-i18n="nav.steam">Steam 导入</a>
           <a class="nav-link" href="#pricing" data-i18n="nav.pricing">售价与版本</a>
           <a class="nav-link" href="#faq" data-i18n="nav.faq">常见问题</a>
+          <a class="nav-link" href="/account">账户</a>
+          <a class="nav-link" href="/messages">消息 <span id="unread-badge" class="hidden" style="display:none;margin-left:4px;border-radius:999px;background:#ff453a;padding:0 6px;font-size:11px;">0</span></a>
+          <button id="site-sign-out" type="button" hidden class="nav-link" style="color:#ff6b63;">退出登录</button>
         </nav>
 
         <div class="ml-auto flex items-center gap-2">
@@ -393,7 +396,7 @@
             </div>
           </div>
 
-          <a data-download href="#download" class="btn-primary hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white sm:inline-flex">
+          <a data-download href="downloads/Vesta-v1.dmg" download class="btn-primary hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white sm:inline-flex">
             <svg class="h-4 w-4" aria-hidden="true"><use href="#i-download"/></svg>
             <span data-i18n="nav.download">下载 Vesta</span>
           </a>
@@ -412,7 +415,10 @@
           <a class="nav-drop text-white/85" href="#steam" data-i18n="nav.steam">Steam 导入</a>
           <a class="nav-drop text-white/85" href="#pricing" data-i18n="nav.pricing">售价与版本</a>
           <a class="nav-drop text-white/85" href="#faq" data-i18n="nav.faq">常见问题</a>
-          <a data-download href="#download" class="btn-primary mt-1 inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 font-semibold text-white">
+          <a class="nav-drop text-white/85" href="/account">账户</a>
+          <a class="nav-drop text-white/85" href="/messages">消息</a>
+          <button id="site-sign-out-mobile" type="button" hidden class="nav-drop text-left" style="color:#ff6b63;">退出登录</button>
+          <a data-download href="downloads/Vesta-v1.dmg" download class="btn-primary mt-1 inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 font-semibold text-white">
             <svg class="h-4 w-4" aria-hidden="true"><use href="#i-download"/></svg>
             <span data-i18n="nav.download">下载 Vesta</span>
           </a>
@@ -436,15 +442,16 @@
             </h1>
             <p class="mt-5 max-w-xl text-base leading-relaxed text-white/68 sm:text-lg" data-i18n="hero.subtitle">专为 Apple Silicon 设计的极简启动器，一键运行 .exe，性能预设与美化管理。</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a data-download href="#download" class="btn-primary inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white">
+              <a data-download href="downloads/Vesta-v1.dmg" download class="btn-primary inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white">
                 <svg class="h-4 w-4" aria-hidden="true"><use href="#i-download"/></svg>
-                <span data-i18n="hero.download">免费下载 macOS 版</span>
+                <span data-i18n="hero.download">下载 Mac 版</span>
               </a>
               <a href="#guide" class="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">
                 <span data-i18n="hero.guide">查看环境配置指引</span>
                 <svg class="h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg>
               </a>
             </div>
+            <p class="mt-3 max-w-xl text-xs leading-relaxed text-white/50">首次打开如提示无法验证开发者，请右键点击应用，选择"打开"。</p>
             <ul class="mt-8 flex flex-wrap gap-2 text-xs text-white/70">
               <li class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5" data-i18n="hero.pill1">纯本地运行</li>
               <li class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5" data-i18n="hero.pill2">不上传私人文件</li>
@@ -821,7 +828,7 @@
           </div>
           <div class="rim glass mt-8 max-w-4xl rounded-3xl p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
             <p class="text-sm leading-relaxed text-white/80" data-i18n="buy.lock">14 天试用结束后，DXVK、DXMT、MetalFX 与 Esync 会锁上。个人版一次买断，激活码保存在这台 Mac，高级图形就继续留在你这里。</p>
-            <a data-buy href="https://buy.stripe.com/7sY7sL14b4RDfI6gKAbV604" target="_blank" rel="noopener noreferrer" class="btn-primary mt-4 inline-flex shrink-0 items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-white sm:mt-0" data-i18n="price.pro.cta">获取个人版</a>
+            <a data-buy href="/checkout" class="btn-primary mt-4 inline-flex shrink-0 items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-white sm:mt-0" data-i18n="price.pro.cta">获取个人版</a>
           </div>
           <div class="mt-6 grid max-w-4xl items-stretch gap-4 md:grid-cols-2">
             <article class="rim glass flex flex-col rounded-3xl p-6">
@@ -833,12 +840,12 @@
                 <li class="flex gap-2"><svg class="mt-0.5 h-4 w-4 shrink-0 text-[#8ecdff]" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="price.free.2">DXVK / D3DMetal 预设</span></li>
                 <li class="flex gap-2"><svg class="mt-0.5 h-4 w-4 shrink-0 text-[#8ecdff]" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="price.free.3">本地硬件监控</span></li>
               </ul>
-              <a data-download href="#download" class="mt-8 inline-flex items-center justify-center rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold hover:bg-white/10" data-i18n="price.free.cta">开始试用</a>
+              <a data-download href="downloads/Vesta-v1.dmg" download class="mt-8 inline-flex items-center justify-center rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold hover:bg-white/10" data-i18n="price.free.cta">开始试用</a>
             </article>
             <article class="rim glass relative flex flex-col rounded-3xl p-6">
               <span class="absolute right-5 top-5 rounded-full bg-[#0a84ff] px-2.5 py-1 text-[11px] font-semibold" data-i18n="price.badge">推荐</span>
               <h3 class="text-lg font-semibold" data-i18n="price.pro.name">个人版</h3>
-              <p class="mt-4 text-4xl font-semibold tracking-tight" data-i18n="price.pro.price">AU$29.99</p>
+              <p class="mt-4 text-4xl font-semibold tracking-tight" data-i18n="price.pro.price">A$29.99</p>
               <p class="mt-1 text-sm text-white/50" data-i18n="price.pro.unit">单台 Mac · 买断</p>
               <ul class="mt-6 space-y-3 text-sm text-white/75">
                 <li class="flex gap-2"><svg class="mt-0.5 h-4 w-4 shrink-0 text-[#8ecdff]" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="price.pro.1">体验版的全部功能</span></li>
@@ -846,7 +853,7 @@
                 <li class="flex gap-2"><svg class="mt-0.5 h-4 w-4 shrink-0 text-[#8ecdff]" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="price.pro.3">CrossOver / Wine 挂载</span></li>
                 <li class="flex gap-2"><svg class="mt-0.5 h-4 w-4 shrink-0 text-[#8ecdff]" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="price.pro.4">后续兼容性更新</span></li>
               </ul>
-              <a data-buy href="https://buy.stripe.com/7sY7sL14b4RDfI6gKAbV604" target="_blank" rel="noopener noreferrer" class="btn-primary mt-8 inline-flex items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-white" data-i18n="price.pro.cta">获取个人版</a>
+              <a data-buy href="/checkout" class="btn-primary mt-8 inline-flex items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-white" data-i18n="price.pro.cta">获取个人版</a>
             </article>
           </div>
           <p class="mt-5 text-xs text-white/40" data-i18n="price.note">CrossOver 由 CodeWeavers 单独授权，不包含在 Vesta 售价中。Wine 与 Porting Kit 可免费使用。</p>
@@ -909,12 +916,13 @@
             <h2 class="mx-auto mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl" data-i18n="cta.title">让 Windows 游戏和软件，住进你的 Mac</h2>
             <p class="mx-auto mt-4 max-w-xl text-white/70" data-i18n="cta.subtitle">下载 Vesta，挂载 CrossOver 或免费 Wine，把 .exe 收成一个安静的游戏库。</p>
             <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <a data-download href="#download" class="btn-primary inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white">
+              <a data-download href="downloads/Vesta-v1.dmg" download class="btn-primary inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white">
                 <svg class="h-4 w-4" aria-hidden="true"><use href="#i-download"/></svg>
-                <span data-i18n="cta.button">免费下载 macOS 版</span>
+                <span data-i18n="cta.button">下载 Mac 版</span>
               </a>
               <a href="#compat" class="inline-flex items-center justify-center rounded-full border border-white/20 px-6 py-3 text-sm font-semibold hover:bg-white/10" data-i18n="cta.secondary">核对兼容性</a>
             </div>
+            <p class="mt-3 text-xs leading-relaxed text-white/55">首次打开如提示无法验证开发者，请右键点击应用，选择"打开"。</p>
             <p class="mt-4 text-xs text-white/45" data-i18n="cta.note">适用于 Apple Silicon · macOS Ventura 或更高版本</p>
           </div>
         </div>
@@ -970,7 +978,7 @@
   </dialog>
 
   <script>
-    const DOWNLOAD_URL = "";
+    const DOWNLOAD_URL = "downloads/Vesta-v1.dmg";
     const BUY_URL = "https://buy.stripe.com/7sY7sL14b4RDfI6gKAbV604";
 
     const LANGS = [
@@ -1000,7 +1008,7 @@
         "hero.titleA": "Mac 上的 Windows\n游戏与应用",
         "hero.titleB": "极致体验",
         "hero.subtitle": "专为 Apple Silicon 设计的极简启动器，一键运行 .exe，性能预设与美化管理。",
-        "hero.download": "免费下载 macOS 版",
+        "hero.download": "下载 Mac 版",
         "hero.guide": "查看环境配置指引",
         "hero.pill1": "纯本地运行",
         "hero.pill2": "不上传私人文件",
@@ -1153,7 +1161,7 @@
         "price.free.3": "文件与存档只留在本机",
         "price.free.cta": "开始试用",
         "price.pro.name": "个人版",
-        "price.pro.price": "AU$29.99",
+        "price.pro.price": "A$29.99",
         "price.pro.unit": "单台 Mac · 买断",
         "price.pro.1": "单台 Mac 的永久授权",
         "price.pro.2": "试用期的全部功能都保留",
@@ -1175,7 +1183,7 @@
         "cta.eyebrow": "现在就开始",
         "cta.title": "让 Windows 游戏和软件，住进你的 Mac",
         "cta.subtitle": "下载 Vesta，挂载 CrossOver 或免费 Wine，把 .exe 收成一个安静的游戏库。",
-        "cta.button": "免费下载 macOS 版",
+        "cta.button": "下载 Mac 版",
         "cta.secondary": "核对兼容性",
         "cta.note": "适用于 Apple Silicon · macOS Ventura 或更高版本",
         "footer.blurb": "Mac 上的 Windows 游戏与应用启动器。本地运行，引擎自选。",
@@ -1366,7 +1374,7 @@
         "price.free.3": "Files and saves stay on this Mac",
         "price.free.cta": "Start the trial",
         "price.pro.name": "Personal",
-        "price.pro.price": "AU$29.99",
+        "price.pro.price": "A$29.99",
         "price.pro.unit": "One Mac · one-time",
         "price.pro.1": "A perpetual license for one Mac",
         "price.pro.2": "Everything you used in the trial",
@@ -1579,7 +1587,7 @@
         "price.free.3": "ファイルとセーブはこの Mac だけ",
         "price.free.cta": "体験を始める",
         "price.pro.name": "パーソナル",
-        "price.pro.price": "AU$29.99",
+        "price.pro.price": "A$29.99",
         "price.pro.unit": "Mac 1 台 · 買い切り",
         "price.pro.1": "Mac 1 台の買い切りライセンス",
         "price.pro.2": "体験中の機能をそのまま継続",
@@ -1792,7 +1800,7 @@
         "price.free.3": "파일과 세이브는 이 Mac에만",
         "price.free.cta": "체험 시작",
         "price.pro.name": "개인용",
-        "price.pro.price": "AU$29.99",
+        "price.pro.price": "A$29.99",
         "price.pro.unit": "Mac 1대 · 일시불",
         "price.pro.1": "Mac 1대 영구 라이선스",
         "price.pro.2": "체험 중 쓰던 기능 그대로",
@@ -2005,7 +2013,7 @@
         "price.free.3": "Fichiers et sauvegardes sur ce Mac",
         "price.free.cta": "Commencer l’essai",
         "price.pro.name": "Personnel",
-        "price.pro.price": "AU$29.99",
+        "price.pro.price": "A$29.99",
         "price.pro.unit": "Un Mac · achat unique",
         "price.pro.1": "Licence perpétuelle pour un Mac",
         "price.pro.2": "Tout ce que couvrait l’essai",
@@ -2218,7 +2226,7 @@
         "price.free.3": "Archivos y partidas solo en este Mac",
         "price.free.cta": "Empezar la prueba",
         "price.pro.name": "Personal",
-        "price.pro.price": "AU$29.99",
+        "price.pro.price": "A$29.99",
         "price.pro.unit": "Un Mac · pago único",
         "price.pro.1": "Licencia perpetua para un Mac",
         "price.pro.2": "Todo lo que cubría la prueba",
@@ -2317,9 +2325,8 @@
           });
         }
         document.querySelectorAll("[data-buy]").forEach((el) => {
-          el.setAttribute("href", BUY_URL);
-          el.setAttribute("target", "_blank");
-          el.setAttribute("rel", "noopener noreferrer");
+          el.setAttribute("href", "/checkout");
+          el.removeAttribute("target");
         });
         fillSheet();
         tick();
@@ -2486,6 +2493,52 @@
     applyLanguage(current, false);
     document.documentElement.classList.remove("i18n-pending");
     spy();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth-client.js"></script>
+  <script>
+    async function refreshUnreadBadge() {
+      const badge = document.getElementById("unread-badge");
+      if (!badge || !window.supabase) return;
+      try {
+        const config = await fetch("/api/public-config").then((response) => response.json());
+        if (!config.supabaseKey) return;
+        const client = window.vestaCreateClient(config.supabaseUrl, config.supabaseKey);
+        const { data } = await client.auth.getSession();
+        const signOutButtons = [document.getElementById("site-sign-out"), document.getElementById("site-sign-out-mobile")];
+        if (!data.session) {
+          signOutButtons.forEach((button) => { if (button) button.hidden = true; });
+          return;
+        }
+        signOutButtons.forEach((button) => {
+          if (!button || button.dataset.bound === "1") {
+            if (button) button.hidden = false;
+            return;
+          }
+          button.hidden = false;
+          button.dataset.bound = "1";
+          button.addEventListener("click", async () => {
+            if (!window.vestaConfirmSignOut) return;
+            const accepted = await window.vestaConfirmSignOut();
+            if (!accepted) return;
+            await client.auth.signOut();
+            window.location.reload();
+          });
+        });
+        const response = await fetch("/api/notifications", {
+          headers: { authorization: "Bearer " + data.session.access_token },
+          cache: "no-store"
+        });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (!payload.unread) return;
+        badge.textContent = String(payload.unread);
+        badge.style.display = "inline-block";
+      } catch (error) {
+        badge.style.display = "none";
+      }
+    }
+    refreshUnreadBadge();
   </script>
 </body>
 </html>

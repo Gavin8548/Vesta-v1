@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>付款结果 — Vesta</title>
+  <link rel="stylesheet" href="../membership.css" />
+</head>
+<body>
+  <main class="card">
+    <p class="mark">Vesta</p>
+    <h1 id="title">正在确认付款</h1>
+    <p id="body">付款结果以服务器收到的 Stripe 通知为准。这个页面会自动查询，不会把打开付款页当成已经开通。</p>
+    <p id="meta"></p>
+    <div class="row hidden" id="actions">
+      <a class="button" href="/messages">查看站内消息</a>
+      <a class="button secondary" href="/">返回首页</a>
+    </div>
+  </main>
+  <script>
+    const title = document.getElementById("title");
+    const body = document.getElementById("body");
+    const meta = document.getElementById("meta");
+    const actions = document.getElementById("actions");
+    const sessionId = new URLSearchParams(window.location.search).get("session_id") || "";
+    let attempts = 0;
+
+    function show(nextTitle, nextBody) {
+      title.textContent = nextTitle;
+      body.textContent = nextBody;
+      actions.classList.remove("hidden");
+    }
+
+    async function poll() {
+      if (!sessionId || sessionId.includes("{")) {
+        show("还没有付款编号", "请在 Stripe 的付款后跳转地址里保留 {CHECKOUT_SESSION_ID}。");
+        return;
+      }
+      attempts += 1;
+      meta.textContent = `已查询 ${attempts} / 30 次`;
+      try {
+        const response = await fetch(`/api/membership/status?session_id=${encodeURIComponent(sessionId)}`, { cache: "no-store" });
+        const payload = await response.json();
+        if (payload.isLifetimeVip === true) {
+          show("永久会员已开通", "账号已升级为永久会员。回到 Vesta 客户端后点一次“刷新会员状态”，或重新登录，权益会同步过来。");
+          return;
+        }
+        if (payload.ready === true && payload.paymentStatus === "pending_claim") {
+          show("付款已收到，但没有对上账号", "这笔订单已记入待认领，没有静默丢弃。请用付款邮箱对应的 Vesta 账号联系支持。");
+          return;
+        }
+        if (payload.ready === true && payload.paymentStatus === "refunded") {
+          show("这笔付款已退款", "永久会员权益已按退款结果变更。");
+          return;
+        }
+      } catch (error) {
+        meta.textContent = error.message || "查询暂时失败";
+      }
+      if (attempts >= 30) {
+        show("还没有收到开通结果", "可以稍后打开消息中心。如果已经付款，Webhook 到达后会员状态会补上。");
+        return;
+      }
+      window.setTimeout(poll, 2000);
+    }
+
+    poll();
+  </script>
+</body>
+</html>

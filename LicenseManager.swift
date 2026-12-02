@@ -6,6 +6,7 @@
 //
 
 import Combine
+import Supabase
 import SwiftUI
 
 @MainActor
@@ -41,7 +42,93 @@ final class LicenseManager: ObservableObject {
 
     /// 已激活，或仍在试用期内，才能使用 DXVK / Metal / Esync。开发阶段直接视为专业版。
     var hasProAccess: Bool {
-        VestaDevelopmentAccess.enabled || record.allowsAdvanced
+        VestaDevelopmentAccess.enabled || record.allowsAdvanced || MembershipCenter.shared.isLifetimeVip
+    }
+
+    var hasSavedKey: Bool {
+        record.activated && !record.key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var openCheckoutAfterLogin = false
+
+    func armCheckoutAfterLogin() {
+        openCheckoutAfterLogin = true
+    }
+
+    func takePendingCheckout() -> Bool {
+        let pending = openCheckoutAfterLogin
+        openCheckoutAfterLogin = false
+        return pending
+    }
+
+    /// 已登录才带上账号编号和邮箱。优先打开本地 `/checkout`，由它读取 `.env` 里的 Payment Link。本地服务没开时，直接打开同一条 Payment Link。打开浏览器不表示 Stripe 已确认付款。
+    func openLifetimeCheckout() async -> Bool {
+        let session: Supabase.Session
+        do {
+            session = try await SupabaseManager.shared.client.auth.session
+        } catch {
+            return false
+        }
+        let email = session.user.email ?? SupabaseManager.shared.currentUserEmail ?? ""
+        guard !email.isEmpty, email.contains("@") else {
+            statusMessageKey = .checkoutNeedsAccount
+            return false
+        }
+        let userId = session.user.id.uuidString.lowercased()
+        statusMessageKey = nil
+        UserDefaults.standard.set(userId, forKey: Self.pendingUserKey)
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.pendingStartedKey)
+        if await Self.localCheckoutIsReachable(), let checkout = Self.localCheckoutURL(userId: userId, email: email) {
+            NSWorkspace.shared.open(checkout)
+            return true
+        }
+        guard let stripe = Self.lifetimeCheckoutURL(userId: session.user.id, email: email) else {
+            return false
+        }
+        NSWorkspace.shared.open(stripe)
+        return true
+    }
+
+    static let pendingUserKey = "Vesta.pendingPayment.userId"
+    static let pendingStartedKey = "Vesta.pendingPayment.startedAt"
+
+    static func localCheckoutURL(userId: String, email: String) -> URL? {
+        guard var components = URLComponents(string: "http://127.0.0.1:8787/checkout") else { return nil }
+        components.queryItems = [
+            URLQueryItem(name: "client_reference_id", value: userId),
+            URLQueryItem(name: "prefilled_email", value: email)
+        ]
+        return components.url
+    }
+
+    static func localCheckoutIsReachable() async -> Bool {
+        guard let url = URL(string: "http://127.0.0.1:8787/api/public-config") else { return false }
+        var request = URLRequest(url: url, timeoutInterval: 2)
+        request.httpMethod = "GET"
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let link = json["stripePaymentLink"] as? String,
+                  link == stripePaymentURL else {
+                return false
+            }
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    static func lifetimeCheckoutURL(userId: UUID, email: String) -> URL? {
+        guard var components = URLComponents(string: stripePaymentURL),
+              !stripePaymentURL.contains("your_payment_link_here") else {
+            return nil
+        }
+        var items = components.queryItems ?? []
+        items.append(URLQueryItem(name: "client_reference_id", value: userId.uuidString.lowercased()))
+        items.append(URLQueryItem(name: "prefilled_email", value: email))
+        components.queryItems = items
+        return components.url
     }
 
     var savedKey: String {
@@ -63,30 +150,22 @@ final class LicenseManager: ObservableObject {
     }
 
     private init() {
-        if VestaDevelopmentAccess.enabled {
-            record = LicenseRecord(key: "", activated: true, trialStart: Date())
-            isActivated = true
-            trialDaysRemaining = record.trialDaysRemaining
-            LicenseGate.shared.setAdvanced(true)
-            didPrepare = true
-            return
-        }
         record = LicenseRecord(key: "", activated: false, trialStart: Date())
         isActivated = false
         trialDaysRemaining = record.trialDaysRemaining
     }
 
-    /// 开发模式不读盘。正式环境在界面出来后再读授权文件，避免卡在首帧。
+    /// 开发模式不再假装已经开通。这里只读取本机授权文件，会员是否有效以后续 Supabase 查询为准。
     func prepareIfNeeded() {
         guard !didPrepare else { return }
         didPrepare = true
-        guard !VestaDevelopmentAccess.enabled else { return }
         var loaded = LicenseRecord.load()
         DeviceBinding.reconcile(&loaded)
         record = loaded
-        isActivated = record.activated
+        isActivated = hasSavedKey
         trialDaysRemaining = record.trialDaysRemaining
-        LicenseGate.shared.setAdvanced(record.allowsAdvanced)
+        guard !VestaDevelopmentAccess.enabled else { return }
+        LicenseGate.shared.setAdvanced(record.allowsAdvanced || MembershipCenter.shared.isLifetimeVip)
     }
 
     /// 密钥太短会拒绝。格式完整时先访问购买页，再把授权记在这台 Mac 上。
@@ -139,14 +218,12 @@ final class LicenseManager: ObservableObject {
     func reloadSavedLicense() {
         record = LicenseRecord.load()
         trialDaysRemaining = record.trialDaysRemaining
-        if VestaDevelopmentAccess.enabled {
-            isActivated = true
-            LicenseGate.shared.setAdvanced(true)
-            statusMessageKey = .licenseRestoredLocal
+        isActivated = hasSavedKey
+        guard !VestaDevelopmentAccess.enabled else {
+            statusMessageKey = isActivated ? .licenseRestoredLocal : .licenseRestoreEmpty
             return
         }
-        isActivated = record.activated
-        LicenseGate.shared.setAdvanced(record.allowsAdvanced)
+        LicenseGate.shared.setAdvanced(record.allowsAdvanced || MembershipCenter.shared.isLifetimeVip)
         statusMessageKey = isActivated ? .licenseRestoredLocal : .licenseRestoreEmpty
     }
 
@@ -211,11 +288,14 @@ struct VestaAuthMembershipView: View {
     @EnvironmentObject private var language: LanguageManager
     @ObservedObject private var license = LicenseManager.shared
     @ObservedObject private var account = SupabaseManager.shared
+    @ObservedObject private var membership = MembershipCenter.shared
     @State private var selectedTab: AuthTab = .login
     @State private var email = ""
     @State private var emailCode = ""
     @State private var emailCodeSent = false
     @State private var isEmailAuthLoading = false
+    @State private var resendAvailableAt: Date?
+    @State private var cooldownTick = Date()
     @State private var phoneNumber = ""
     @State private var countryCode = CountryCode.preferred.code
     @State private var countryName = CountryCode.preferred.nameZh
@@ -243,15 +323,25 @@ struct VestaAuthMembershipView: View {
             .frame(maxWidth: embedded ? .infinity : 420)
             .frame(width: embedded ? nil : 420, height: embedded ? nil : panelHeight)
             .onAppear(perform: loadSavedKey)
+            .task(id: resendAvailableAt) {
+                while let until = resendAvailableAt, until > Date(), !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(1))
+                    cooldownTick = Date()
+                }
+            }
     }
 
     private var panelHeight: CGFloat {
-        license.isActivated ? 420 : 480
+        showsUnlocked ? 420 : 480
+    }
+
+    private var showsUnlocked: Bool {
+        account.isAuthenticated && membership.hasRemoteStatus && membership.isLifetimeVip
     }
 
     private var panel: some View {
         VStack(spacing: 20) {
-            if license.isActivated {
+            if showsUnlocked {
                 unlocked
             } else {
                 ScrollView {
@@ -345,13 +435,18 @@ struct VestaAuthMembershipView: View {
                     .buttonStyle(.borderedProminent)
                     .frame(maxWidth: .infinity)
                     .disabled(isEmailAuthLoading)
+                    Button(resendTitle) {
+                        Task { await sendEmailCode() }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .disabled(isEmailAuthLoading || resendWait > 0)
                 } else {
-                    Button(language.text(.authSendLink)) {
+                    Button(resendWait > 0 ? resendTitle : language.text(.authSendLink)) {
                         Task { await sendEmailCode() }
                     }
                     .buttonStyle(.borderedProminent)
                     .frame(maxWidth: .infinity)
-                    .disabled(isEmailAuthLoading || !emailLooksValid)
+                    .disabled(isEmailAuthLoading || !emailLooksValid || resendWait > 0)
                 }
                 if isEmailAuthLoading {
                     ProgressView()
@@ -458,22 +553,44 @@ struct VestaAuthMembershipView: View {
         errorMessage = language.text(.authUnavailable)
     }
 
+    private var resendWait: Int {
+        _ = cooldownTick
+        guard let resendAvailableAt else { return 0 }
+        return max(0, Int(ceil(resendAvailableAt.timeIntervalSinceNow)))
+    }
+
+    private var resendTitle: String {
+        resendWait > 0 ? language.format(.authResendWait, resendWait) : language.text(.authResendCode)
+    }
+
     private func sendEmailCode() async {
         errorMessage = ""
+        guard resendWait == 0 else { return }
         let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.contains("@") else {
+            errorMessage = language.text(.checkoutNeedsAccount)
+            return
+        }
         isEmailAuthLoading = true
         defer { isEmailAuthLoading = false }
         do {
             try await account.sendOTP(email: trimmed)
+            email = trimmed
             emailCodeSent = true
+            resendAvailableAt = Date().addingTimeInterval(60)
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AuthFeedback.message(for: error, send: true)
+            if AuthFeedback.isRateLimited(error) {
+                resendAvailableAt = Date().addingTimeInterval(60)
+            }
         }
     }
 
     private func verifyEmailCode() async {
-        let token = emailCode.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard token.count == 6 else {
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let digits = emailCode.filter(\.isNumber)
+        let hasOtherLetters = emailCode.contains { $0.isLetter }
+        guard digits.count == 6, !hasOtherLetters else {
             errorMessage = language.text(.authCodeInvalid)
             return
         }
@@ -481,14 +598,17 @@ struct VestaAuthMembershipView: View {
         isEmailAuthLoading = true
         defer { isEmailAuthLoading = false }
         do {
-            try await account.verifyOTP(email: email, code: token)
+            try await account.verifyOTP(email: trimmedEmail, code: digits)
+            if license.takePendingCheckout() {
+                _ = await license.openLifetimeCheckout()
+            }
         } catch let error as DeviceBindingError {
             errorMessage = error.message
             if error.showsAlert {
                 VestaNotice.show(title: language.text(.deviceBindTitle), message: error.message)
             }
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = AuthFeedback.message(for: error, send: false)
         }
     }
 
@@ -500,5 +620,27 @@ struct VestaAuthMembershipView: View {
         }
         errorMessage = ""
         Task { await license.activateOnline(trimmed) }
+    }
+}
+
+private enum AuthFeedback {
+    static func isRateLimited(_ error: Error) -> Bool {
+        let raw = error.localizedDescription.lowercased()
+        return raw.contains("rate") || raw.contains("once every") || raw.contains("security purposes") || raw.contains("too many")
+    }
+
+    static func message(for error: Error, send: Bool) -> String {
+        let language = L10n.savedLanguage()
+        let raw = error.localizedDescription.lowercased()
+        if isRateLimited(error) {
+            return language == .chinese ? "发送太频繁，请 60 秒后再试。" : "Too many requests. Wait 60 seconds and try again."
+        }
+        if raw.contains("network") || raw.contains("offline") || raw.contains("timed out") || raw.contains("internet") || raw.contains("hostname") {
+            return L10n.string(.authNetworkFailed, language: language)
+        }
+        if !send, raw.contains("token") || raw.contains("otp") || raw.contains("invalid") || raw.contains("expired") {
+            return L10n.string(.authCodeRejected, language: language)
+        }
+        return L10n.string(send ? .authSendFailed : .authCodeRejected, language: language)
     }
 }

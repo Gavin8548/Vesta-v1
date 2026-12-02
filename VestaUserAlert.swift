@@ -9,9 +9,9 @@ import Foundation
 
 @MainActor
 enum VestaNotice {
-    static func show(title: String, message: String) {
+    static func show(title: String, message: String, style: NSAlert.Style = .warning) {
         let alert = NSAlert()
-        alert.alertStyle = .warning
+        alert.alertStyle = style
         alert.messageText = title
         alert.informativeText = message
         alert.addButton(withTitle: L10n.string(.ok, language: L10n.savedLanguage()))
@@ -19,6 +19,57 @@ enum VestaNotice {
             alert.beginSheetModal(for: window)
         } else {
             alert.runModal()
+        }
+    }
+
+    /// 退出前先确认。只有点红色的「确定退出」才会调用 onConfirm。
+    static func confirmSignOut(onConfirm: @escaping @MainActor () -> Void) {
+        let language = L10n.savedLanguage()
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.string(.accountSignOutConfirmTitle, language: language)
+        alert.informativeText = L10n.string(.accountSignOutConfirmBody, language: language)
+        alert.addButton(withTitle: L10n.string(.accountSignOutConfirm, language: language))
+        alert.addButton(withTitle: L10n.string(.cancel, language: language))
+        alert.buttons.first?.hasDestructiveAction = true
+        if alert.buttons.count > 1 {
+            alert.buttons[1].keyEquivalent = "\u{1b}"
+        }
+        let respond: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .alertFirstButtonReturn else { return }
+            Task { @MainActor in
+                onConfirm()
+            }
+        }
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
+            alert.beginSheetModal(for: window, completionHandler: respond)
+        } else {
+            respond(alert.runModal())
+        }
+    }
+
+    static func confirmDeviceUnbind(onConfirm: @escaping @MainActor () -> Void) {
+        let language = L10n.savedLanguage()
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.string(.deviceSelfUnbindTitle, language: language)
+        alert.informativeText = L10n.string(.deviceSelfUnbindBody, language: language)
+        alert.addButton(withTitle: L10n.string(.deviceSelfUnbindConfirm, language: language))
+        alert.addButton(withTitle: L10n.string(.cancel, language: language))
+        alert.buttons.first?.hasDestructiveAction = true
+        if alert.buttons.count > 1 {
+            alert.buttons[1].keyEquivalent = "\u{1b}"
+        }
+        let respond: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .alertFirstButtonReturn else { return }
+            Task { @MainActor in
+                onConfirm()
+            }
+        }
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow {
+            alert.beginSheetModal(for: window, completionHandler: respond)
+        } else {
+            respond(alert.runModal())
         }
     }
 

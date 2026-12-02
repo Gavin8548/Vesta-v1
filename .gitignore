@@ -1,0 +1,11 @@
+# Local Netlify folder
+.netlify
+node_modules
+.env
+*.env
+.env.local
+*.env.local
+website/membership/.env
+.DS_Store
+DerivedData/
+build/

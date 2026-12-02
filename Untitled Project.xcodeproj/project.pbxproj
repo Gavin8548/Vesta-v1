@@ -58,6 +58,7 @@
 		A30000000000000000000048 /* WineEngineInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000048 /* WineEngineInstaller.swift */; };
 		A30000000000000000000049 /* WineProcessCleanup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000049 /* WineProcessCleanup.swift */; };
 		A30000000000000000000050 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000050 /* Assets.xcassets */; };
+		A30000000000000000000051 /* MembershipCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000051 /* MembershipCenter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -112,6 +113,7 @@
 		A20000000000000000000048 /* WineEngineInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WineEngineInstaller.swift; sourceTree = "<group>"; };
 		A20000000000000000000049 /* WineProcessCleanup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WineProcessCleanup.swift; sourceTree = "<group>"; };
 		A20000000000000000000050 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A20000000000000000000051 /* MembershipCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MembershipCenter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -135,6 +137,7 @@
 		000000000000000000000010 /* Untitled Project */ = {
 			isa = PBXGroup;
 			children = (
+				A20000000000000000000051 /* MembershipCenter.swift */,
 				A20000000000000000000001 /* AppDetailView.swift */,
 				A20000000000000000000002 /* AppLauncher.swift */,
 				A20000000000000000000003 /* AppLibraryStore.swift */,
@@ -269,6 +272,7 @@
 		0271F2003098034F00A81D01 /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
+			enableUserScriptSandboxing = NO;
 			name = "Run Script";
 			shellPath = /bin/sh;
 			shellScript = (
@@ -283,6 +287,7 @@
 		000000000000000120000000 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
+				A30000000000000000000051 /* MembershipCenter.swift in Sources */,
 				A30000000000000000000001 /* AppDetailView.swift in Sources */,
 				A30000000000000000000002 /* AppLauncher.swift in Sources */,
 				A30000000000000000000003 /* AppLibraryStore.swift in Sources */,
@@ -376,7 +381,7 @@
 				DRIVERKIT_DEPLOYMENT_TARGET = 27.0;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -446,7 +451,7 @@
 				DRIVERKIT_DEPLOYMENT_TARGET = 27.0;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -476,7 +481,9 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ENABLE_PREVIEWS = YES;
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Vesta;
@@ -517,7 +524,9 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ENABLE_PREVIEWS = YES;
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Vesta;

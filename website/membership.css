@@ -1,0 +1,71 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #07080c;
+  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+}
+.card {
+  width: min(440px, calc(100% - 32px));
+  padding: 28px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 24px;
+  background: rgba(255,255,255,.04);
+}
+.card.wide { width: min(680px, calc(100% - 32px)); }
+.mark { margin: 0; color: #ff9f43; font-weight: 700; }
+h1 { margin: 8px 0 12px; font-size: 28px; }
+h2 { margin: 0 0 8px; font-size: 18px; }
+p { color: rgba(255,255,255,.78); line-height: 1.5; }
+form, .note { display: grid; gap: 12px; }
+label { display: grid; gap: 6px; font-size: 14px; }
+input {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(255,255,255,.08);
+  color: white;
+  font: inherit;
+}
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row.spread { justify-content: space-between; align-items: center; }
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button, .button {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: #0a84ff;
+  color: white;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+button.danger { background: #ff3b30; }
+.hidden { display: none; }
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ff453a;
+  color: white;
+  font-size: 12px;
+  vertical-align: middle;
+}
+.note {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255,255,255,.06);
+}
+.note.read { opacity: .62; }
+a { color: #8ecdff; }

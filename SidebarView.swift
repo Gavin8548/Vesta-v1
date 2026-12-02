@@ -75,7 +75,10 @@ struct SidebarView: View {
 }
 
 struct VestaHeaderView: View {
+    @EnvironmentObject private var language: LanguageManager
+    @ObservedObject private var membership = MembershipCenter.shared
     @State private var isHovered = false
+    @State private var showsMessages = false
 
     var body: some View {
         HStack(spacing: 10) {
@@ -86,6 +89,14 @@ struct VestaHeaderView: View {
                         .font(.system(size: 18, weight: .bold, design: .rounded))
                         .foregroundStyle(.primary)
                     proBadge
+                    if membership.hasRemoteStatus && membership.isLifetimeVip {
+                        Text(MembershipCopy.lifetime(language.currentLanguage))
+                            .font(.system(size: 9, weight: .heavy, design: .rounded))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .foregroundStyle(.white)
+                            .background(Color.orange, in: Capsule())
+                    }
                 }
                 Text("Native macOS Game Hub")
                     .font(.system(size: 10, weight: .medium))
@@ -93,7 +104,30 @@ struct VestaHeaderView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
+            Button {
+                showsMessages = true
+            } label: {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "bell.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                    if membership.unreadCount > 0 {
+                        Text(membership.unreadCount > 9 ? "9+" : "\(membership.unreadCount)")
+                            .font(.system(size: 8, weight: .bold))
+                            .padding(.horizontal, 3)
+                            .background(Color.red, in: Capsule())
+                            .foregroundStyle(.white)
+                            .offset(x: 8, y: -6)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .help(MembershipCopy.messages(language.currentLanguage))
         }
+        .sheet(isPresented: $showsMessages) {
+            MembershipMessageCenter()
+                .environmentObject(language)
+        }
+        .task { await membership.refresh() }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(.background)

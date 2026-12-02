@@ -275,7 +275,13 @@ private struct GraphicsSettingsForm: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(language.text(.proLockedHint))
                         Button(language.text(.buyLicense)) {
-                            NSWorkspace.shared.open(LicenseManager.checkoutURL)
+                            Task {
+                                let opened = await license.openLifetimeCheckout()
+                                if !opened {
+                                    license.armCheckoutAfterLogin()
+                                    showsPro = true
+                                }
+                            }
                         }
                         Button(language.text(.enterLicense)) { showsPro = true }
                     }
@@ -429,7 +435,9 @@ struct VestaAccountSettingsView: View {
     @EnvironmentObject private var language: LanguageManager
     @ObservedObject private var license = LicenseManager.shared
     @ObservedObject private var account = SupabaseManager.shared
+    @ObservedObject private var membership = MembershipCenter.shared
     @State private var showsMembership = false
+    @State private var showsMessages = false
 
     private enum SubscriptionKind {
         case trial
@@ -438,7 +446,7 @@ struct VestaAccountSettingsView: View {
     }
 
     private var subscription: SubscriptionKind {
-        if license.isActivated { return .lifetime }
+        if membership.hasRemoteStatus && membership.isLifetimeVip { return .lifetime }
         if license.trialDaysRemaining > 0 { return .trial }
         return .expired
     }
@@ -455,6 +463,14 @@ struct VestaAccountSettingsView: View {
             VestaAuthMembershipView()
                 .environmentObject(language)
         }
+        .sheet(isPresented: $showsMessages) {
+            MembershipMessageCenter()
+                .environmentObject(language)
+        }
+        .task {
+            await account.restoreSession()
+            await membership.refresh()
+        }
     }
 
     private var accountSection: some View {
@@ -467,16 +483,20 @@ struct VestaAccountSettingsView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(account.currentUserEmail ?? language.text(.accountSignedIn))
                             .font(.headline)
-                        Text(language.text(.accountSignedIn))
+                        Text(membership.hasRemoteStatus && membership.isLifetimeVip ? MembershipCopy.lifetime(language.currentLanguage) : language.text(.accountSignedIn))
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(membership.hasRemoteStatus && membership.isLifetimeVip ? Color.orange : Color.secondary)
                     }
                     Spacer()
                     Button(language.text(.accountSignOut)) {
-                        Task { await account.signOut() }
+                        VestaNotice.confirmSignOut {
+                            Task { await account.signOut() }
+                        }
                     }
                     .font(.caption)
                     .foregroundStyle(.red)
+                    refreshButton
+                    messagesButton
                 }
                 .padding(.vertical, 4)
             } else {
@@ -488,6 +508,8 @@ struct VestaAccountSettingsView: View {
                         showsMembership = true
                     }
                     .buttonStyle(.borderedProminent)
+                    refreshButton
+                    messagesButton
                 }
                 .padding(.vertical, 4)
             }
@@ -524,7 +546,7 @@ struct VestaAccountSettingsView: View {
                 }
             }
             .padding(.vertical, 4)
-            if subscription != .lifetime {
+            if !(membership.hasRemoteStatus && membership.isLifetimeVip) {
                 Button(action: openCheckout) {
                     Text(language.text(.upgradeLifetime))
                         .font(.subheadline.bold())
@@ -554,8 +576,27 @@ struct VestaAccountSettingsView: View {
         }
     }
 
+    private var refreshButton: some View {
+        Button(MembershipCopy.refresh(language.currentLanguage)) {
+            Task { await membership.refresh() }
+        }
+    }
+
+    private var messagesButton: some View {
+        Button(MembershipCopy.messages(language.currentLanguage)) {
+            showsMessages = true
+        }
+    }
+
     private func openCheckout() {
-        NSWorkspace.shared.open(LicenseManager.checkoutURL)
+        Task {
+            let opened = await license.openLifetimeCheckout()
+            if opened || account.isAuthenticated {
+                return
+            }
+            license.armCheckoutAfterLogin()
+            showsMembership = true
+        }
     }
 
     private var serviceTitle: String {

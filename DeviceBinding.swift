@@ -131,6 +131,12 @@ enum DeviceBindingError: Error {
 enum DeviceBinding {
     /// 邮箱第一次出现就写下当前机器码。已经绑在别的 Mac 上则拒绝，不覆盖原记录。
     static func claim(email: String?, licenseKey: String, markActivated: Bool) async -> DeviceBindingResult {
+        switch await syncServerMachine() {
+        case .other:
+            return .otherDevice
+        case .unavailable, .same, .bound, .unbound:
+            break
+        }
         if VestaDevelopmentAccess.enabled {
             return .accepted
         }
@@ -239,9 +245,106 @@ enum DeviceBinding {
     }
 }
 
+enum DeviceServerSync {
+    case same
+    case bound
+    case other
+    case unbound
+    case unavailable
+}
+
+extension DeviceBinding {
+    static var suppressAutoBind = false
+    static let otherMacMessage = "该账号已绑定其他 Mac，请先在原设备解绑或点击下方自助换机解绑"
+
+    static func syncServerMachine() async -> DeviceServerSync {
+        guard let digest = DeviceFingerprint.digest else { return .unavailable }
+        guard let token = await accessToken() else { return .unavailable }
+        if suppressAutoBind {
+            return await readDevice(token: token)
+        }
+        return await postJSON(path: "api/membership/bind-device", token: token, body: ["machineId": digest])
+    }
+
+    static func selfUnbind() async -> String? {
+        guard let token = await accessToken() else { return L10n.string(.deviceBindFailed, language: L10n.savedLanguage()) }
+        var request = URLRequest(url: base.appending(path: "api/membership/unbind-device"), timeoutInterval: 8)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else { return L10n.string(.deviceBindFailed, language: L10n.savedLanguage()) }
+            if http.statusCode == 200 {
+                suppressAutoBind = true
+                return nil
+            }
+            if http.statusCode == 429 {
+                return L10n.string(.deviceUnbindCooldown, language: L10n.savedLanguage())
+            }
+            let payload = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["message"] as? String
+            if let payload, payload.contains(where: { $0.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) } }) {
+                return payload
+            }
+            return L10n.string(.deviceBindFailed, language: L10n.savedLanguage())
+        } catch {
+            return L10n.string(.authNetworkFailed, language: L10n.savedLanguage())
+        }
+    }
+
+    private static let base = URL(string: "http://127.0.0.1:8787")!
+
+    private static func accessToken() async -> String? {
+        guard let session = try? await SupabaseManager.shared.client.auth.session,
+              session.accessToken.isEmpty == false else {
+            return nil
+        }
+        return session.accessToken
+    }
+
+    private static func readDevice(token: String) async -> DeviceServerSync {
+        var request = URLRequest(url: base.appending(path: "api/membership/device"), timeoutInterval: 8)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                return .unavailable
+            }
+            return (json["bound"] as? Bool == true) ? .same : .unbound
+        } catch {
+            return .unavailable
+        }
+    }
+
+    private static func postJSON(path: String, token: String, body: [String: String]) async -> DeviceServerSync {
+        var request = URLRequest(url: base.appending(path: path), timeoutInterval: 8)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else { return .unavailable }
+            if http.statusCode == 409 { return .other }
+            guard http.statusCode == 200,
+                  let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                return .unavailable
+            }
+            if json["same"] as? Bool == true { return .same }
+            return .bound
+        } catch {
+            return .unavailable
+        }
+    }
+}
+
 struct DeviceIdentityCard: View {
     @EnvironmentObject private var language: LanguageManager
+    @ObservedObject private var membership = MembershipCenter.shared
+    @ObservedObject private var account = SupabaseManager.shared
     @State private var copied = false
+    @State private var unbindMessage = ""
+    @State private var unbindFailed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -254,8 +357,28 @@ struct DeviceIdentityCard: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(language.text(copied ? .deviceIDCopied : .deviceIDCopy), action: copy)
-                .disabled(DeviceFingerprint.deviceID == nil)
+            if !membership.deviceMessage.isEmpty {
+                Text(membership.deviceMessage)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !unbindMessage.isEmpty {
+                Text(unbindMessage)
+                    .font(.caption)
+                    .foregroundStyle(unbindFailed ? Color.red : Color.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Button(language.text(copied ? .deviceIDCopied : .deviceIDCopy), action: copy)
+                    .disabled(DeviceFingerprint.deviceID == nil)
+                Button(language.text(.deviceSelfUnbind)) {
+                    VestaNotice.confirmDeviceUnbind {
+                        Task { await unbind() }
+                    }
+                }
+                .disabled(!account.isAuthenticated)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
@@ -268,5 +391,17 @@ struct DeviceIdentityCard: View {
         board.clearContents()
         board.setString(deviceID, forType: .string)
         copied = true
+    }
+
+    private func unbind() async {
+        unbindMessage = ""
+        unbindFailed = false
+        if let error = await DeviceBinding.selfUnbind() {
+            unbindFailed = true
+            unbindMessage = error
+            return
+        }
+        unbindMessage = language.text(.deviceUnbindDone)
+        await membership.refresh()
     }
 }

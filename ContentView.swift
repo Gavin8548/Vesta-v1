@@ -10,6 +10,7 @@
 //  部署目标：macOS 14.0 及以上。
 //
 
+import AppKit
 import SwiftUI
 
 struct ContentView: View {
@@ -35,6 +36,7 @@ struct ContentView: View {
     @State private var didLoadLibrary = false
     @State private var isUninstalling = false
     @State private var lifetimeWatch: Task<Void, Never>?
+    @State private var refreshMembershipWhenActive = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -86,6 +88,14 @@ struct ContentView: View {
                     lifetimeWatch?.cancel()
                     lifetimeWatch = nil
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+                refreshMembershipWhenActive = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                guard refreshMembershipWhenActive else { return }
+                refreshMembershipWhenActive = false
+                Task { await refreshMembershipAfterForeground() }
             }
             .onDisappear {
                 lifetimeWatch?.cancel()
@@ -211,6 +221,18 @@ struct ContentView: View {
         default:
             break
         }
+    }
+
+    /// 从浏览器付完款回到 Vesta 时查一次。只有这次才变成永久会员，才弹出激活成功。
+    private func refreshMembershipAfterForeground() async {
+        let unlocked = await MembershipCenter.shared.refresh()
+        guard unlocked else { return }
+        let language = L10n.savedLanguage()
+        VestaNotice.show(
+            title: L10n.string(.membershipUnlocked, language: language),
+            message: L10n.string(.membershipUnlockedDetail, language: language),
+            style: .informational
+        )
     }
 
     /// 游戏退出由通知立刻更新。只有确实有进程在跑时，才每 8 秒补一次核对。

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>消息中心 — Vesta</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth-client.js"></script>
+  <link rel="stylesheet" href="membership.css" />
+</head>
+<body>
+  <main class="card wide">
+    <div class="row spread">
+      <p class="mark">Vesta</p>
+      <a href="/">返回首页</a>
+    </div>
+    <h1>消息中心 <span id="badge" class="badge hidden">0</span></h1>
+    <p id="membership">正在读取会员状态</p>
+    <div class="row">
+      <button type="button" id="read-all">全部标为已读</button>
+      <button type="button" id="reload" class="secondary">刷新</button>
+      <button type="button" id="sign-out" class="danger">退出登录</button>
+    </div>
+    <div id="list"></div>
+  </main>
+  <script>
+    const list = document.getElementById("list");
+    const badge = document.getElementById("badge");
+    const membership = document.getElementById("membership");
+    let client;
+    let token = "";
+
+    async function authorized(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+      headers.set("authorization", `Bearer ${token}`);
+      if (options.body) headers.set("content-type", "application/json");
+      const response = await fetch(path, { ...options, headers, cache: "no-store" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "请求没有完成");
+      return payload;
+    }
+
+    function render(payload) {
+      badge.textContent = String(payload.unread || 0);
+      badge.classList.toggle("hidden", !payload.unread);
+      membership.textContent = payload.isLifetimeVip ? "永久会员（Lifetime）已生效" : "当前还不是永久会员";
+      list.replaceChildren();
+      for (const item of payload.messages || []) {
+        const article = document.createElement("article");
+        article.className = item.isRead ? "note read" : "note";
+        const heading = document.createElement("h2");
+        heading.textContent = item.title;
+        const copy = document.createElement("p");
+        copy.textContent = item.body;
+        article.append(heading, copy);
+        if (!item.isRead) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = "标为已读";
+          button.addEventListener("click", async () => {
+            render(await authorized("/api/notifications/read", {
+              method: "POST",
+              body: JSON.stringify({ ids: [item.id] })
+            }));
+          });
+          article.append(button);
+        }
+        list.append(article);
+      }
+      if (!payload.messages?.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "还没有消息。";
+        list.append(empty);
+      }
+    }
+
+    async function load() {
+      render(await authorized("/api/notifications"));
+    }
+
+    async function start() {
+      const config = await fetch("/api/public-config").then((response) => response.json());
+      if (!config.supabaseKey) throw new Error("服务器还没有配置可公开的 Supabase key。");
+      client = window.vestaCreateClient(config.supabaseUrl, config.supabaseKey);
+      const { data } = await client.auth.getSession();
+      if (!data.session) {
+        window.location.replace("/login?next=/messages");
+        return;
+      }
+      token = data.session.access_token;
+      await load();
+    }
+
+    document.getElementById("read-all").addEventListener("click", async () => {
+      render(await authorized("/api/notifications/read", {
+        method: "POST",
+        body: JSON.stringify({ all: true })
+      }));
+    });
+    document.getElementById("reload").addEventListener("click", () => load().catch((error) => {
+      membership.textContent = error.message;
+    }));
+    document.getElementById("sign-out").addEventListener("click", async () => {
+      if (!client || !window.vestaConfirmSignOut) return;
+      const accepted = await window.vestaConfirmSignOut();
+      if (!accepted) return;
+      await client.auth.signOut();
+      window.location.replace("/login?next=/messages");
+    });
+    start().catch((error) => {
+      membership.textContent = error.message || "消息中心没有打开";
+    });
+  </script>
+</body>
+</html>
