@@ -128,8 +128,9 @@ app.use((request, response, next) => {
 app.use(express.static(root));
 
 const port = Number(process.env.PORT || 8787);
-const server = app.listen(port, "127.0.0.1", () => {
-  console.log(`[membership] 监听 http://127.0.0.1:${port} 存储=${runtime.storeKind}`);
+const host = process.env.HOST || "0.0.0.0";
+const server = app.listen(port, host, () => {
+  console.log(`[membership] 监听 http://${host}:${port} 存储=${runtime.storeKind}`);
 });
 
 export { server };
