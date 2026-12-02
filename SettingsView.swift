@@ -561,9 +561,6 @@ struct VestaAccountSettingsView: View {
 
     private var manageSection: some View {
         Section(language.text(.licenseManageSection)) {
-            Button(language.text(.enterSavedLicense)) {
-                showsMembership = true
-            }
             Button(language.text(.restorePurchases)) {
                 license.reloadSavedLicense()
             }

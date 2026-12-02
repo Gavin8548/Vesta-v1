@@ -21,7 +21,7 @@ final class MembershipCenter: ObservableObject {
     }
 
     private let cacheKey = "Vesta.membership.snapshot"
-    private let localService = URL(string: "http://127.0.0.1:8787")
+    private let localService = URL(string: "https://vesta-v1.onrender.com")
 
     private init() {
         UserDefaults.standard.removeObject(forKey: cacheKey)

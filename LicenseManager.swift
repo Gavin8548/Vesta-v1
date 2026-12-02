@@ -93,7 +93,7 @@ final class LicenseManager: ObservableObject {
     static let pendingStartedKey = "Vesta.pendingPayment.startedAt"
 
     static func localCheckoutURL(userId: String, email: String) -> URL? {
-        guard var components = URLComponents(string: "http://127.0.0.1:8787/checkout") else { return nil }
+        guard var components = URLComponents(string: "https://vesta-v1.onrender.com/checkout") else { return nil }
         components.queryItems = [
             URLQueryItem(name: "client_reference_id", value: userId),
             URLQueryItem(name: "prefilled_email", value: email)
@@ -102,7 +102,7 @@ final class LicenseManager: ObservableObject {
     }
 
     static func localCheckoutIsReachable() async -> Bool {
-        guard let url = URL(string: "http://127.0.0.1:8787/api/public-config") else { return false }
+        guard let url = URL(string: "https://vesta-v1.onrender.com/api/public-config") else { return false }
         var request = URLRequest(url: url, timeoutInterval: 2)
         request.httpMethod = "GET"
         do {
@@ -289,29 +289,13 @@ struct VestaAuthMembershipView: View {
     @ObservedObject private var license = LicenseManager.shared
     @ObservedObject private var account = SupabaseManager.shared
     @ObservedObject private var membership = MembershipCenter.shared
-    @State private var selectedTab: AuthTab = .login
     @State private var email = ""
     @State private var emailCode = ""
     @State private var emailCodeSent = false
     @State private var isEmailAuthLoading = false
     @State private var resendAvailableAt: Date?
     @State private var cooldownTick = Date()
-    @State private var phoneNumber = ""
-    @State private var countryCode = CountryCode.preferred.code
-    @State private var countryName = CountryCode.preferred.nameZh
-    @State private var licenseKeyInput = ""
-    @State private var authMethod: AuthMethod = .email
     @State private var errorMessage = ""
-
-    private enum AuthTab {
-        case login
-        case licenseKey
-    }
-
-    private enum AuthMethod {
-        case email
-        case phone
-    }
 
     var body: some View {
         framed
@@ -322,7 +306,6 @@ struct VestaAuthMembershipView: View {
             .padding(24)
             .frame(maxWidth: embedded ? .infinity : 420)
             .frame(width: embedded ? nil : 420, height: embedded ? nil : panelHeight)
-            .onAppear(perform: loadSavedKey)
             .task(id: resendAvailableAt) {
                 while let until = resendAvailableAt, until > Date(), !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(1))
@@ -347,12 +330,7 @@ struct VestaAuthMembershipView: View {
                 ScrollView {
                     VStack(spacing: 20) {
                         brand
-                        modePicker
-                        if selectedTab == .login {
-                            loginSection
-                        } else {
-                            licenseKeySection
-                        }
+                        emailForm
                     }
                 }
                 .scrollIndicators(.hidden)
@@ -382,46 +360,13 @@ struct VestaAuthMembershipView: View {
         .padding(.top, 10)
     }
 
-    private var modePicker: some View {
-        Picker("", selection: $selectedTab) {
-            Text(language.text(.authTabAccount)).tag(AuthTab.login)
-            Text(language.text(.authTabKey)).tag(AuthTab.licenseKey)
-        }
-        .pickerStyle(.segmented)
-        .padding(.horizontal)
-    }
-
-    private var loginSection: some View {
-        VStack(spacing: 16) {
-            methodPicker
-            if authMethod == .email {
-                emailForm
-            } else {
-                phoneForm
-            }
-            if authMethod == .phone {
-                notice
-            }
-        }
-        .padding(.horizontal)
-    }
-
-    private var methodPicker: some View {
-        Picker("", selection: $authMethod) {
-            Text(language.text(.authEmail)).tag(AuthMethod.email)
-            Text(language.text(.authPhone)).tag(AuthMethod.phone)
-        }
-        .pickerStyle(.segmented)
-        .padding(.bottom, 4)
-    }
-
     private var emailForm: some View {
         VStack(spacing: 12) {
             if account.isAuthenticated {
                 Label(account.currentUserEmail ?? language.text(.accountSignedIn), systemImage: "checkmark.circle.fill")
                     .font(.headline)
                     .foregroundStyle(.green)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .center)
             } else {
                 TextField(language.text(.authEmailPlaceholder), text: $email)
                     .textFieldStyle(.roundedBorder)
@@ -461,64 +406,13 @@ struct VestaAuthMembershipView: View {
                 }
             }
         }
+        .frame(maxWidth: 300)
+        .frame(maxWidth: .infinity)
     }
 
     private var emailLooksValid: Bool {
         let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
         return !trimmed.isEmpty && trimmed.contains("@")
-    }
-
-    private var phoneForm: some View {
-        GlobalPhoneLoginView(
-            selectedCountryName: $countryName,
-            selectedCode: $countryCode,
-            phoneNumber: $phoneNumber,
-            onRequestCode: showAccountLoginUnavailable
-        )
-    }
-
-    private var licenseKeySection: some View {
-        VStack(spacing: 16) {
-            Text(language.text(.authKeyHint))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            VStack(alignment: .leading, spacing: 8) {
-                TextField(language.text(.authKeyPlaceholder), text: $licenseKeyInput)
-                    .textFieldStyle(.roundedBorder)
-                Button(language.text(.authActivate)) {
-                    validateKey()
-                }
-                .buttonStyle(.borderedProminent)
-                .frame(maxWidth: .infinity)
-                .disabled(license.isActivating || licenseKeyInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                if license.isActivating {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-            }
-            .padding()
-            .background(Color.secondary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            notice
-        }
-        .padding(.horizontal)
-    }
-
-    @ViewBuilder
-    private var notice: some View {
-        if !errorMessage.isEmpty {
-            Text(errorMessage)
-                .font(.caption)
-                .foregroundStyle(.red)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        } else if let messageKey = license.statusMessageKey, !license.isActivated {
-            Text(language.text(messageKey))
-                .font(.caption)
-                .foregroundStyle(.red)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     private var unlocked: some View {
@@ -541,16 +435,6 @@ struct VestaAuthMembershipView: View {
             }
         }
         .padding()
-    }
-
-    private func loadSavedKey() {
-        if licenseKeyInput.isEmpty {
-            licenseKeyInput = license.savedKey
-        }
-    }
-
-    private func showAccountLoginUnavailable() {
-        errorMessage = language.text(.authUnavailable)
     }
 
     private var resendWait: Int {
@@ -610,16 +494,6 @@ struct VestaAuthMembershipView: View {
         } catch {
             errorMessage = AuthFeedback.message(for: error, send: false)
         }
-    }
-
-    private func validateKey() {
-        let trimmed = licenseKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.count >= 10 else {
-            errorMessage = language.text(.keyTooShort)
-            return
-        }
-        errorMessage = ""
-        Task { await license.activateOnline(trimmed) }
     }
 }
 

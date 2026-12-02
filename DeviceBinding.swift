@@ -291,7 +291,7 @@ extension DeviceBinding {
         }
     }
 
-    private static let base = URL(string: "http://127.0.0.1:8787")!
+    private static let base = URL(string: "https://vesta-v1.onrender.com")!
 
     private static func accessToken() async -> String? {
         guard let session = try? await SupabaseManager.shared.client.auth.session,
