@@ -29,7 +29,7 @@ public enum SidebarDestination: Hashable, CaseIterable, Identifiable {
     func localizedTitle(_ language: AppLanguage) -> String {
         switch self {
         case .allApps:
-            return "🌟 " + L10n.string(.library, language: language)
+            return L10n.string(.library, language: language)
         case .macOS:
             return L10n.string(.macZone, language: language)
         case .macGames:
@@ -45,9 +45,9 @@ public enum SidebarDestination: Hashable, CaseIterable, Identifiable {
         case .bottles:
             return L10n.string(.bottles, language: language)
         case .settings:
-            return "⚙️ " + L10n.string(.settings, language: language)
+            return L10n.string(.settings, language: language)
         case .favorites:
-            return "⭐ " + L10n.string(.favorites, language: language)
+            return L10n.string(.favorites, language: language)
         }
     }
 
@@ -998,21 +998,34 @@ public struct WindowsApp: Identifiable, Hashable {
 /// 用 Steam 商店编号拼接官方 CDN 图片，不需要把 Logo 放进 Assets。
 enum SteamArtwork {
     private static let base = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps"
+    private static let legacyBase = "https://cdn.akamai.steamstatic.com/steam/apps"
+
+    static func libraryCoverURL(appID: String?) -> URL? {
+        assetURL(base: base, appID: appID, file: "library_600x900.jpg")
+    }
+
+    static func legacyCoverURL(appID: String?) -> URL? {
+        assetURL(base: legacyBase, appID: appID, file: "library_600x900.jpg")
+    }
 
     static func headerURL(appID: String?) -> URL? {
-        assetURL(appID: appID, file: "header.jpg")
+        assetURL(base: base, appID: appID, file: "header.jpg")
+    }
+
+    static func capsuleURL(appID: String?) -> URL? {
+        assetURL(base: base, appID: appID, file: "capsule_231x87.jpg")
     }
 
     /// Steam 库里的宽幅主视觉，大约 1920×620，适合详情页顶部。
     static func libraryHeroURL(appID: String?) -> URL? {
-        assetURL(appID: appID, file: "library_hero.jpg")
+        assetURL(base: base, appID: appID, file: "library_hero.jpg")
     }
 
     static func logoURL(appID: String?) -> URL? {
-        assetURL(appID: appID, file: "logo.png")
+        assetURL(base: base, appID: appID, file: "logo.png")
     }
 
-    private static func assetURL(appID: String?, file: String) -> URL? {
+    private static func assetURL(base: String, appID: String?, file: String) -> URL? {
         let id = appID?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !id.isEmpty else { return nil }
         return URL(string: "\(base)/\(id)/\(file)")
@@ -1244,6 +1257,7 @@ public enum SettingsPane: String, CaseIterable, Identifiable {
     case general
     case account
     case graphics
+    case overlay
     case diagnostics
     case feedback
     case about
@@ -1256,6 +1270,7 @@ public enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: return "通用"
         case .account: return "账户"
         case .graphics: return "图形"
+        case .overlay: return "游戏内悬浮窗"
         case .diagnostics: return "硬件与环境诊断"
         case .feedback: return "意见反馈"
         case .about: return "关于"
@@ -1268,6 +1283,7 @@ public enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: return "gearshape"
         case .account: return "person.crop.circle"
         case .graphics: return "display"
+        case .overlay: return "rectangle.inset.topright.filled"
         case .diagnostics: return "stethoscope"
         case .feedback: return "envelope"
         case .about: return "info.circle"

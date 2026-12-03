@@ -58,7 +58,7 @@ struct SidebarView: View {
     }
 
     private func title(for destination: SidebarDestination) -> String {
-        destination.localizedTitle(language.currentLanguage)
+        destination.localizedTitle(language.currentLanguage).vestaStrippingLeadingEmoji
     }
 
     /// 侧边栏不再提供 Windows 专区和容器管理，避免选中项停在看不见的栏目上。
@@ -212,5 +212,28 @@ private struct SidebarHardwareRow: View {
         let chip = hardware.chip == "Apple 芯片" ? language.text(.appleChip) : hardware.chip
         let memory = SampleCopy.specs(hardware.memory, language: language.currentLanguage)
         return "\(chip) / \(memory)"
+    }
+}
+
+extension String {
+    /// 去掉本地化词条前自带的 Emoji / 符号前缀，避免与 SwiftUI `Label(..., systemImage:)` 叠加出现双图标。
+    var vestaStrippingLeadingEmoji: String {
+        var scalars = unicodeScalars[...]
+        while let first = scalars.first {
+            let isEmojiOrSymbol = first.properties.isEmojiPresentation
+                || first.properties.generalCategory == .otherSymbol
+                || first.value == 0xFE0F
+                || first.value == 0x200D
+                || first.value == 0x2699 // ⚙️
+                || first.value == 0x2B50 // ⭐
+                || first.value == 0x2139 // ℹ️
+            if isEmojiOrSymbol || first.properties.isWhitespace {
+                scalars.removeFirst()
+            } else {
+                break
+            }
+        }
+        let cleaned = String(scalars)
+        return cleaned.isEmpty ? self : cleaned
     }
 }

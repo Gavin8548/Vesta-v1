@@ -79,6 +79,52 @@ enum AppArtwork {
         return sources
     }
 
+    private static var cardCoverCache: [String: [AppIconSource]] = [:]
+
+    /// 游戏库卡片左侧封面图标顺序：本地提取图标 → 显式 iconURL → Steam 官方高清封面（600x900 / header / capsule）→ 海报图 → SF Symbol 兜底。
+    static func cardCoverSources(for app: WindowsApp) -> [AppIconSource] {
+        let key = [
+            app.customIconName ?? "",
+            app.iconURL ?? "",
+            app.steamAppID ?? "",
+            app.bannerImageURL ?? "",
+            app.iconName,
+            app.symbolName
+        ].joined(separator: "\n")
+        if let cached = cardCoverCache[key] {
+            return cached
+        }
+        var sources: [AppIconSource] = []
+        let assetName = app.customIconName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !assetName.isEmpty {
+            sources.append(.asset(assetName))
+        }
+        if let url = remoteURL(app.iconURL) {
+            sources.append(.remote(url))
+        }
+        if let cover = SteamArtwork.libraryCoverURL(appID: app.steamAppID) {
+            sources.append(.remote(cover))
+        }
+        if let legacyCover = SteamArtwork.legacyCoverURL(appID: app.steamAppID) {
+            sources.append(.remote(legacyCover))
+        }
+        if let header = SteamArtwork.headerURL(appID: app.steamAppID) {
+            sources.append(.remote(header))
+        }
+        if let capsule = SteamArtwork.capsuleURL(appID: app.steamAppID) {
+            sources.append(.remote(capsule))
+        }
+        if let banner = remoteURL(app.bannerImageURL) {
+            sources.append(.remote(banner))
+        }
+        sources.append(.symbol(symbolName(iconName: app.iconName, fallback: app.symbolName)))
+        if cardCoverCache.count > 300 {
+            cardCoverCache.removeAll(keepingCapacity: true)
+        }
+        cardCoverCache[key] = sources
+        return sources
+    }
+
     private static func remoteURL(_ raw: String?) -> URL? {
         let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard let url = URL(string: trimmed), let scheme = url.scheme?.lowercased() else { return nil }
@@ -90,6 +136,19 @@ enum AppArtwork {
 extension WindowsApp {
     var iconSources: [AppIconSource] {
         AppArtwork.sources(for: self)
+    }
+
+    var cardCoverSources: [AppIconSource] {
+        AppArtwork.cardCoverSources(for: self)
+    }
+
+    var cardCoverFillsFrame: Bool {
+        if let iconURL = iconURL?.trimmingCharacters(in: .whitespacesAndNewlines), !iconURL.isEmpty {
+            return iconFillsFrame
+        }
+        let hasSteam = !(steamAppID?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+        let hasBanner = !(bannerImageURL?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+        return hasSteam || hasBanner || iconFillsFrame
     }
 }
 
@@ -212,7 +271,7 @@ final class ArtworkImageCache {
     private var localMisses = Set<String>()
     private var remoteMisses = Set<String>()
     private var inflight: [String: Task<Lookup, Never>] = [:]
-    private let faceLimit = 160
+    private let faceLimit = 80
 
     private enum Lookup {
         case image(NSImage)
@@ -232,7 +291,7 @@ final class ArtworkImageCache {
     }
 
     nonisolated private static let session: URLSession = {
-        let cache = URLCache(memoryCapacity: 16 * 1024 * 1024, diskCapacity: 0)
+        let cache = URLCache(memoryCapacity: 4 * 1024 * 1024, diskCapacity: 40 * 1024 * 1024)
         let config = URLSessionConfiguration.default
         config.urlCache = cache
         config.requestCachePolicy = .returnCacheDataElseLoad
@@ -241,8 +300,26 @@ final class ArtworkImageCache {
     }()
 
     private init() {
-        images.countLimit = 160
-        images.totalCostLimit = 32 * 1024 * 1024
+        images.countLimit = 80
+        images.totalCostLimit = 24 * 1024 * 1024
+    }
+
+    func clearRemoteMisses() {
+        remoteMisses.removeAll()
+        faces.removeAll()
+    }
+
+    /// 退至后台或隐藏时清理内存图片池（保留磁盘缓存，下次打开按需重新解码）。
+    func purgeMemoryCache(keepingKey: String? = nil) {
+        autoreleasepool {
+            images.removeAllObjects()
+            if let keepingKey, let kept = faces[keepingKey] {
+                faces = [keepingKey: kept]
+            } else {
+                faces.removeAll(keepingCapacity: false)
+            }
+            Self.session.configuration.urlCache?.removeAllCachedResponses()
+        }
     }
 
     func face(for key: String) -> Face? {

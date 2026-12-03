@@ -20,13 +20,17 @@ final class MembershipCenter: ObservableObject {
         notices.filter { !$0.isRead }.count
     }
 
+    /// 会话内离线宽限期（仅对本次启动后已获服务端确认的会员态生效；冷启动仍严格以远端返回为准）。
+    static let offlineGraceInterval: TimeInterval = 15 * 60
+
     private let cacheKey = "Vesta.membership.snapshot"
-    private let localService = URL(string: "https://vesta-v1.onrender.com")
+    private var lastRemoteConfirmedAt: Date?
 
     private init() {
         UserDefaults.standard.removeObject(forKey: cacheKey)
         isLifetimeVip = false
         hasRemoteStatus = false
+        lastRemoteConfirmedAt = nil
     }
 
     func clearRemoteState() {
@@ -35,12 +39,14 @@ final class MembershipCenter: ObservableObject {
         membershipType = "none"
         notices = []
         hasRemoteStatus = false
+        lastRemoteConfirmedAt = nil
         deviceMessage = ""
         statusMessage = ""
         applyGate()
     }
 
     /// 返回 true 表示这次查询才确认开通了永久会员，用来在回到前台时提示一次。
+    @discardableResult
     func refresh() async -> Bool {
         guard !isRefreshing else { return false }
         isRefreshing = true
@@ -61,9 +67,10 @@ final class MembershipCenter: ObservableObject {
             statusMessage = MembershipCopy.signIn(L10n.savedLanguage())
             return false
         }
-        if let snapshot = await Self.loadFromLocalService(base: localService, token: session.accessToken) {
+        if let snapshot = await Self.loadFromLocalService(token: session.accessToken) {
             apply(snapshot)
             hasRemoteStatus = true
+            lastRemoteConfirmedAt = Date()
             applyGate()
             statusMessage = ""
             await syncDevice()
@@ -73,11 +80,19 @@ final class MembershipCenter: ObservableObject {
             let snapshot = try await Self.loadFromSupabase(userId: session.user.id)
             apply(snapshot)
             hasRemoteStatus = true
+            lastRemoteConfirmedAt = Date()
             applyGate()
             statusMessage = ""
             await syncDevice()
             return newlyUnlocked(wasVip: wasVip, wasConfirmedNonVip: wasConfirmedNonVip, hadPendingCheckout: hadPendingCheckout)
         } catch {
+            if hasRemoteStatus,
+               let confirmedAt = lastRemoteConfirmedAt,
+               Date().timeIntervalSince(confirmedAt) <= Self.offlineGraceInterval {
+                // 仍在会话宽限期内，保留上次已确认的服务端状态，仅提示网络暂未刷新
+                statusMessage = Self.readable(error)
+                return false
+            }
             clearRemoteState()
             statusMessage = Self.readable(error)
             return false
@@ -104,7 +119,7 @@ final class MembershipCenter: ObservableObject {
     func markRead(id: UUID?) async {
         do {
             let session = try await SupabaseManager.shared.client.auth.session
-            if await Self.markReadOnLocalService(base: localService, token: session.accessToken, id: id) {
+            if await Self.markReadOnLocalService(token: session.accessToken, id: id) {
                 await refresh()
                 return
             }
@@ -136,9 +151,12 @@ final class MembershipCenter: ObservableObject {
     }
 
     private static func readable(_ error: Error) -> String {
+        let language = L10n.savedLanguage()
+        if let apiError = error as? VestaAPIError {
+            return apiError.userFacingMessage(language)
+        }
         let raw = error.localizedDescription.lowercased()
         let offline = raw.contains("network") || raw.contains("offline") || raw.contains("timed out") || raw.contains("internet") || raw.contains("hostname")
-        let language = L10n.savedLanguage()
         if offline {
             return L10n.string(.authNetworkFailed, language: language)
         }
@@ -152,24 +170,33 @@ final class MembershipCenter: ObservableObject {
     }
 
     private func applyGate() {
+        let serverVip = hasRemoteStatus && isLifetimeVip
+        LicenseManager.shared.syncRemoteActivation(serverVip)
+        #if DEBUG
         guard !VestaDevelopmentAccess.enabled else { return }
-        LicenseGate.shared.setAdvanced((hasRemoteStatus && isLifetimeVip) || LicenseManager.shared.hasSavedKey)
+        #endif
+        LicenseGate.shared.setAdvanced(serverVip)
     }
 
-    private static func loadFromLocalService(base: URL?, token: String) async -> MembershipSnapshot? {
-        guard let base else { return nil }
-        var statusRequest = URLRequest(url: base.appending(path: "api/membership/status"), timeoutInterval: 4)
-        var notesRequest = URLRequest(url: base.appending(path: "api/notifications"), timeoutInterval: 4)
-        statusRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        notesRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+    private static func loadFromLocalService(token: String) async -> MembershipSnapshot? {
         do {
-            let (statusData, statusResponse) = try await URLSession.shared.data(for: statusRequest)
-            guard let statusHTTP = statusResponse as? HTTPURLResponse, statusHTTP.statusCode == 200 else { return nil }
-            let status = try JSONDecoder().decode(LocalMembershipStatus.self, from: statusData)
+            let status = try await VestaAPIClient.shared.requestJSON(
+                LocalMembershipStatus.self,
+                path: "api/membership/status",
+                method: "GET",
+                bearerToken: token,
+                retryable: true,
+                notifySlowUI: true
+            )
             var notices: [MembershipNotice] = []
-            let (notesData, notesResponse) = try await URLSession.shared.data(for: notesRequest)
-            if let notesHTTP = notesResponse as? HTTPURLResponse, notesHTTP.statusCode == 200,
-               let inbox = try? JSONDecoder().decode(LocalInbox.self, from: notesData) {
+            if let inbox = try? await VestaAPIClient.shared.requestJSON(
+                LocalInbox.self,
+                path: "api/notifications",
+                method: "GET",
+                bearerToken: token,
+                retryable: true,
+                notifySlowUI: true
+            ) {
                 notices = inbox.messages.map(MembershipNotice.init)
             }
             return MembershipSnapshot(
@@ -182,23 +209,19 @@ final class MembershipCenter: ObservableObject {
         }
     }
 
-    private static func markReadOnLocalService(base: URL?, token: String, id: UUID?) async -> Bool {
-        guard let base else { return false }
-        var request = URLRequest(url: base.appending(path: "api/notifications/read"), timeoutInterval: 4)
-        request.httpMethod = "POST"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        let body: [String: Any]
-        if let id {
-            body = ["ids": [id.uuidString]]
-        } else {
-            body = ["all": true]
-        }
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+    private static func markReadOnLocalService(token: String, id: UUID?) async -> Bool {
+        let body: [String: Any] = id.map { ["ids": [$0.uuidString]] } ?? ["all": true]
+        guard let payload = try? JSONSerialization.data(withJSONObject: body) else { return false }
         do {
-            let (_, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse else { return false }
-            return http.statusCode == 200
+            _ = try await VestaAPIClient.shared.requestData(
+                path: "api/notifications/read",
+                method: "POST",
+                bearerToken: token,
+                jsonBody: payload,
+                retryable: true,
+                notifySlowUI: true
+            )
+            return true
         } catch {
             return false
         }
@@ -289,16 +312,16 @@ private struct MembershipNoticeRow: Decodable {
     }
 }
 
-private struct LocalMembershipStatus: Decodable {
+nonisolated private struct LocalMembershipStatus: Decodable, Sendable {
     let isLifetimeVip: Bool
     let membershipType: String?
 }
 
-private struct LocalInbox: Decodable {
+nonisolated private struct LocalInbox: Decodable, Sendable {
     let messages: [LocalNotice]
 }
 
-private struct LocalNotice: Decodable {
+nonisolated private struct LocalNotice: Decodable, Sendable {
     let id: UUID
     let title: String
     let category: String

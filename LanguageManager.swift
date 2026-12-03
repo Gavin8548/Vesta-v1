@@ -150,6 +150,7 @@ nonisolated enum L10nKey: String, Hashable, CaseIterable, Sendable {
     case engineRedownload, engineRedownloadTitle, engineRedownloadBody
     case presetDXMT, presetDXMTHint, presetMsync, presetMsyncHint
     case bottleDisableRetina, bottleDisableRetinaHint, bottleShaderCache, bottleShaderCacheHint
+    case overlayPane
 }
 
 @MainActor
@@ -752,6 +753,7 @@ nonisolated enum L10n {
         .cleanJunkDone: ("已释放 %@", "Freed %@"),
         .fullRelease: ("正式版", "Full Release"),
         .enginePane: ("引擎管理", "Engine Manager"),
+        .overlayPane: ("游戏内悬浮窗", "Game Overlay"),
         .engineHint: ("选择本机已有的 wine64。不会下载未校验的包。游戏可以单独记住一个引擎。", "Choose a wine64 already on this Mac. Unverified packages are not downloaded. Each game can remember its own engine."),
         .engineUse: ("用作默认引擎", "Use as default"),
         .engineBindFile: ("绑定 wine64…", "Bind wine64…"),

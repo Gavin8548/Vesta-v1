@@ -47,6 +47,11 @@ struct AppListView: View {
                 onDropImport: onDropImport
             )
             LibraryFilterBar(category: $category, isScanning: isScanning, onScan: scan)
+            if catalog == .utility {
+                OverlayControlCard(compact: true)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 10)
+            }
             Divider()
             listBody
         }
@@ -164,6 +169,7 @@ struct AppListView: View {
             }
             AppLauncher.invalidateInstallCache()
             SteamLibrary.invalidate()
+            ArtworkImageCache.shared.clearRemoteMisses()
             isScanning = false
         }
     }
@@ -297,6 +303,8 @@ private struct LibraryCardFace: Equatable {
     var tags: [String]
     var tint: Color
     var symbol: String
+    var iconSources: [AppIconSource]
+    var iconFillsFrame: Bool
     var isFavorite: Bool
     var isRunning: Bool
     var isLaunching: Bool
@@ -306,6 +314,7 @@ private struct LibraryCardFace: Equatable {
     var help: String
     var showsBind: Bool
     var bindTitle: String
+    var disconnectedExternalVolume: String?
 
     static func make(app: WindowsApp, language: LanguageManager) -> LibraryCardFace {
         let lang = language.currentLanguage
@@ -320,6 +329,8 @@ private struct LibraryCardFace: Equatable {
             tags: app.displayTags,
             tint: app.tint.color,
             symbol: symbol.isEmpty ? "app.fill" : symbol,
+            iconSources: app.cardCoverSources,
+            iconFillsFrame: app.cardCoverFillsFrame,
             isFavorite: app.isFavorite,
             isRunning: app.isRunning,
             isLaunching: app.isLaunching,
@@ -328,7 +339,8 @@ private struct LibraryCardFace: Equatable {
             platformSymbol: app.bottle == nil ? "desktopcomputer" : "cylinder",
             help: language.format(.detailHelp, name),
             showsBind: app.platform == .macOS,
-            bindTitle: language.text(.bindLocalApp)
+            bindTitle: language.text(.bindLocalApp),
+            disconnectedExternalVolume: MigrationRegistry.disconnectedVolumeName(for: app)
         )
     }
 }
@@ -379,17 +391,37 @@ private struct AppItemRow: View, Equatable {
     private var cardBody: some View {
         VStack(alignment: .leading, spacing: 8) {
             header
+            if let missingVolume = face.disconnectedExternalVolume {
+                Label(
+                    language.currentLanguage == .chinese
+                        ? "请连接外置硬盘（\(missingVolume)）以启动"
+                        : "Connect external SSD (\(missingVolume)) to launch",
+                    systemImage: "externaldrive.badge.exclamationmark"
+                )
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.orange)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Color.orange.opacity(0.14), in: Capsule())
+            }
             meta
         }
     }
 
     private var header: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: face.symbol)
-                .font(.title2)
-                .foregroundStyle(face.tint)
-                .frame(width: 44, height: 44)
-                .background(face.tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            AppIconView(
+                sources: face.iconSources,
+                tint: face.tint,
+                size: 46,
+                cornerRadius: 12,
+                fillsFrame: face.iconFillsFrame,
+                pausesWhileScrolling: true
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.6)
+            )
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
                     Text(face.name)

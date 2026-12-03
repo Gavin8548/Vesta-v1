@@ -47,11 +47,23 @@ final class SupabaseManager: ObservableObject {
         }
         let binding = await DeviceBinding.claim(email: email, licenseKey: "", markActivated: false)
         if binding == .otherEmail {
-            try? await client.auth.signOut()
+            DeviceBinding.pendingUnbindToken = nil
+            try? await client.auth.signOut(scope: .local)
             isAuthenticated = false
             currentUserEmail = nil
+            MembershipCenter.shared.clearRemoteState()
             throw DeviceBindingError.otherEmail
         }
+        if binding == .otherDevice {
+            DeviceBinding.pendingUnbindToken = session.accessToken
+            try? await client.auth.signOut(scope: .local)
+            isAuthenticated = false
+            currentUserEmail = nil
+            MembershipCenter.shared.clearRemoteState()
+            MembershipCenter.shared.noteDevice(DeviceBinding.otherMacMessage)
+            throw DeviceBindingError.otherDevice
+        }
+        DeviceBinding.pendingUnbindToken = nil
         isAuthenticated = true
         currentUserEmail = session.user.email ?? email
         await MembershipCenter.shared.refresh()
@@ -87,6 +99,7 @@ final class SupabaseManager: ObservableObject {
         isAuthenticated = false
         currentUserEmail = nil
         DeviceBinding.suppressAutoBind = false
+        DeviceBinding.pendingUnbindToken = nil
         MembershipCenter.shared.clearRemoteState()
     }
 

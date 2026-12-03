@@ -16,7 +16,7 @@ struct SettingsListView: View {
         List(selection: $selection) {
             Section(language.text(.preferences)) {
                 ForEach(SettingsPane.allCases) { pane in
-                    Text(title(for: pane))
+                    Label(title(for: pane), systemImage: pane.symbol)
                         .tag(pane)
                 }
             }
@@ -26,15 +26,18 @@ struct SettingsListView: View {
     }
 
     private func title(for pane: SettingsPane) -> String {
+        let raw: String
         switch pane {
-        case .general: return language.text(.general)
-        case .account: return language.text(.accountSettings)
-        case .graphics: return language.text(.graphics)
-        case .diagnostics: return language.text(.diagnostics)
-        case .feedback: return language.text(.feedbackPane)
-        case .about: return language.text(.about)
-        case .engine: return language.text(.enginePane)
+        case .general: raw = language.text(.general)
+        case .account: raw = language.text(.accountSettings)
+        case .graphics: raw = language.text(.graphics)
+        case .overlay: raw = language.text(.overlayPane)
+        case .diagnostics: raw = language.text(.diagnostics)
+        case .feedback: raw = language.text(.feedbackPane)
+        case .about: raw = language.text(.about)
+        case .engine: raw = language.text(.enginePane)
         }
+        return raw.vestaStrippingLeadingEmoji
     }
 }
 
@@ -54,15 +57,18 @@ struct SettingsDetailView: View {
     }
 
     private func title(for pane: SettingsPane) -> String {
+        let raw: String
         switch pane {
-        case .general: return language.text(.general)
-        case .account: return language.text(.accountSettings)
-        case .graphics: return language.text(.graphics)
-        case .diagnostics: return language.text(.diagnostics)
-        case .feedback: return language.text(.feedbackPane)
-        case .about: return language.text(.about)
-        case .engine: return language.text(.enginePane)
+        case .general: raw = language.text(.general)
+        case .account: raw = language.text(.accountSettings)
+        case .graphics: raw = language.text(.graphics)
+        case .overlay: raw = language.text(.overlayPane)
+        case .diagnostics: raw = language.text(.diagnostics)
+        case .feedback: raw = language.text(.feedbackPane)
+        case .about: raw = language.text(.about)
+        case .engine: raw = language.text(.enginePane)
         }
+        return raw.vestaStrippingLeadingEmoji
     }
 
     @ViewBuilder
@@ -81,6 +87,8 @@ struct SettingsDetailView: View {
                 enablesDXVK: $enablesDXVK,
                 enablesRetina: $enablesRetina
             )
+        case .overlay:
+            OverlaySettingsPane()
         case .diagnostics:
             DiagnosticsSettingsPane()
         case .feedback:

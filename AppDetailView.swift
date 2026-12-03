@@ -14,6 +14,7 @@ struct AppDetailHost: View {
     @Binding var bottles: [Bottle]
     @Binding var selectedBottleID: Bottle.ID?
     let selectedID: WindowsApp.ID?
+    var showsOverlayCenter: Bool = false
     @EnvironmentObject private var language: LanguageManager
 
     var body: some View {
@@ -29,6 +30,20 @@ struct AppDetailHost: View {
                     AppLibraryStore.save(programs)
                 }
             )
+        } else if showsOverlayCenter {
+            ScrollView {
+                VStack(spacing: 18) {
+                    OverlayControlCard()
+                    ExternalStorageUtilityCard()
+                    PlaceholderPane(
+                        title: language.text(.selectAppTitle),
+                        systemImage: "wrench.and.screwdriver",
+                        message: language.text(.selectAppHint)
+                    )
+                }
+                .padding(20)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             PlaceholderPane(
                 title: language.text(.selectAppTitle),
@@ -152,6 +167,8 @@ struct AppDetailView: View {
                 SaveSyncCard(bottleName: program.bottle ?? "")
             }
             AppActionBar(program: $program, bottles: $bottles, onLibraryChange: onLibraryChange)
+            SaveTimeMachineCard(program: program)
+            ExternalStorageMigrationCard(program: program)
             AppInfoSection(program: program)
             MacRequirementCards(
                 pcSpecs: SampleCopy.specs(program.pcMinSpecs, language: language.currentLanguage),
@@ -1289,12 +1306,30 @@ private struct AppActionBar: View {
     }
 
     private func begin(_ request: LaunchRequest) {
+        if let missingVolume = MigrationRegistry.disconnectedVolumeName(for: program) {
+            let isChinese = language.currentLanguage == .chinese
+            let msg = isChinese
+                ? "请连接外置硬盘（\(missingVolume)）以启动该游戏。"
+                : "Please connect external drive (\(missingVolume)) to launch this game."
+            program.launchMessage = msg
+            VestaNotice.show(
+                title: isChinese ? "外置硬盘未连接" : "External Drive Disconnected",
+                message: msg,
+                style: .warning
+            )
+            return
+        }
         guard LaunchSessionStore.shared.claimLaunch(request.appID) else { return }
         withAnimation(.easeInOut(duration: 0.2)) {
             program.isLaunching = true
             program.launchMessage = language.text(.running)
         }
+        let saveGameKey = GameStorageKey.key(for: program)
+        let saveGameTitle = program.localizedName(language.currentLanguage)
         Task {
+            await Task.detached(priority: .utility) {
+                SaveSnapshotManager.createPreLaunchAutoBackupIfNeeded(gameKey: saveGameKey, gameTitle: saveGameTitle)
+            }.value
             let result = await AppLauncher.launch(request)
             let wineAlive = LaunchSessionStore.shared.trackedIsRunning(request.appID) == true
             let running = request.isMacApp ? result.succeeded : (result.succeeded && wineAlive)

@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import Darwin
 import SwiftUI
 
 @MainActor
@@ -106,11 +107,114 @@ enum VestaMainWindow {
     }
 }
 
+/// 后台常驻内存深度优化器：
+/// - 限制 URLCache.shared 内存上限（8 MB），保留磁盘缓存
+/// - 监听应用退至后台、隐藏或窗口最小化，自动清理内存图片池、URL 内存缓存与隐藏态悬浮窗离屏纹理
+/// - 自动降低 GameDetectionService 后台检测频率，并通过 malloc_zone_pressure_relief 将空闲堆页归还系统
+@MainActor
+final class BackgroundMemoryOptimizer {
+    static let shared = BackgroundMemoryOptimizer()
+
+    private var observers: [NSObjectProtocol] = []
+    private var lastPurgeAt: Date = .distantPast
+    private var installed = false
+
+    private init() {}
+
+    func install() {
+        guard !installed else { return }
+        installed = true
+
+        // 限制全局 URLCache 内存容量为 8 MB（避免 AsyncImage / 网络响应无限堆积物理内存）
+        URLCache.shared.memoryCapacity = 8 * 1024 * 1024
+        URLCache.shared.diskCapacity = max(URLCache.shared.diskCapacity, 40 * 1024 * 1024)
+
+        let center = NotificationCenter.default
+        let backgroundEvents: [Notification.Name] = [
+            NSApplication.didResignActiveNotification,
+            NSApplication.willHideNotification,
+            NSWindow.didMiniaturizeNotification
+        ]
+        for name in backgroundEvents {
+            let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                Task { @MainActor in
+                    self.handleEnterBackground()
+                }
+            }
+            observers.append(token)
+        }
+
+        let activeToken = center.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.handleEnterForeground()
+            }
+        }
+        observers.append(activeToken)
+    }
+
+    func handleEnterForeground() {
+        GameDetectionService.shared.setBackgroundMode(false)
+    }
+
+    func handleEnterBackground() {
+        GameDetectionService.shared.setBackgroundMode(true)
+        let now = Date()
+        guard now.timeIntervalSince(lastPurgeAt) >= 2.0 else { return }
+        lastPurgeAt = now
+
+        let beforeMB = Self.currentResidentMemoryMB()
+        autoreleasepool {
+            ArtworkImageCache.shared.purgeMemoryCache()
+            BannerSource.purgeMemoryCache()
+            URLCache.shared.removeAllCachedResponses()
+            OverlayWindowManager.shared.releaseUnusedPanelsIfHidden()
+        }
+
+        Task.detached(priority: .utility) {
+            autoreleasepool {
+                _ = malloc_zone_pressure_relief(nil, 0)
+            }
+            let afterMB = Self.currentResidentMemoryMB()
+            print(String(format: "[MemoryOptimizer] background purge complete: %.1f MB -> %.1f MB", beforeMB, afterMB))
+        }
+    }
+
+    nonisolated static func currentResidentMemoryMB() -> Double {
+        var info = mach_task_basic_info()
+        var count = mach_msg_type_number_t(
+            MemoryLayout<mach_task_basic_info>.size / MemoryLayout<natural_t>.size
+        )
+        let kr: kern_return_t = withUnsafeMutablePointer(to: &info) { ptr in
+            ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { intPtr in
+                task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), intPtr, &count)
+            }
+        }
+        guard kr == KERN_SUCCESS else { return 0 }
+        return Double(info.resident_size) / 1_048_576.0
+    }
+}
+
 nonisolated final class VestaAppDelegate: NSObject, NSApplicationDelegate {
     nonisolated func applicationDidFinishLaunching(_ notification: Notification) {
+        Task { @MainActor in
+            BackgroundMemoryOptimizer.shared.install()
+            _ = OverlayWindowManager.shared
+        }
+        Task.detached(priority: .background) {
+            await VestaAPIClient.shared.warmUpInBackground()
+            _ = MigrationJournalStore.recoverPendingJournals()
+        }
+        #if DEBUG
         if VestaDevelopmentAccess.enabled {
             return
         }
+        #endif
         DispatchQueue.global(qos: .utility).async {
             WineProcessCleanup.cleanStaleLocks()
             let report = BundleIntegrity.verify()
@@ -125,6 +229,9 @@ nonisolated final class VestaAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     nonisolated func applicationWillTerminate(_ notification: Notification) {
+        MainActor.assumeIsolated {
+            OverlayWindowManager.shared.shutdown()
+        }
         let credits = LaunchSessionStore.shared.consumeOpenPlaytime()
         if !credits.isEmpty {
             MainActor.assumeIsolated {

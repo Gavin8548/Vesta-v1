@@ -98,17 +98,16 @@ nonisolated enum EngineDesk {
 struct EngineManagerPane: View {
     @EnvironmentObject private var language: LanguageManager
     @State private var engines: [EngineInstall] = []
-    @State private var note = ""
-    @State private var page: EngineDeskPage = .installs
+    @State private var page: EngineDeskPage = .hub
     @State private var selectedPath = ""
-    @State private var gameID: WindowsApp.ID = WindowsApp.samples.first { $0.kind == .game }?.id ?? UUID()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Picker(language.text(.enginePane), selection: $page) {
-                Text(language.text(.engineInstalledTab)).tag(EngineDeskPage.installs)
-                Text(language.text(.engineDownloadTab)).tag(EngineDeskPage.downloads)
-                Text(language.text(.supportedGames)).tag(EngineDeskPage.games)
+                Text(language.currentLanguage == .chinese ? "引擎探测与一键安装" : "Engine Hub & Installer")
+                    .tag(EngineDeskPage.hub)
+                Text(language.text(.supportedGames))
+                    .tag(EngineDeskPage.games)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -117,10 +116,8 @@ struct EngineManagerPane: View {
             .padding(.bottom, 8)
 
             switch page {
-            case .installs:
-                installs
-            case .downloads:
-                EngineDownloadPane(engines: engines) {
+            case .hub:
+                EngineManagerHubView {
                     Task { await reload() }
                 }
             case .games:
@@ -129,67 +126,6 @@ struct EngineManagerPane: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task { await reload() }
-    }
-
-    private var installs: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(language.text(.engineHint))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if engines.isEmpty {
-                    Text(language.text(.engineNone))
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(engines) { engine in
-                        HStack(alignment: .firstTextBaseline) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(engine.title).font(.headline)
-                                Text(engine.path)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2)
-                                    .truncationMode(.middle)
-                            }
-                            Spacer(minLength: 8)
-                            Button(language.text(.engineUse)) {
-                                note = EngineDesk.rememberGlobal(engine.path)
-                                    ? language.text(.engineSaved)
-                                    : language.text(.engineInvalid)
-                                if note == language.text(.engineSaved) {
-                                    selectedPath = engine.path
-                                }
-                            }
-                        }
-                        .padding(12)
-                        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    }
-                }
-                Button(language.text(.engineBindFile), action: bindFile)
-                Picker(language.text(.engineForGame), selection: $gameID) {
-                    ForEach(WindowsApp.samples.filter { $0.kind == .game }) { app in
-                        Text(app.localizedName(language.currentLanguage)).tag(app.id)
-                    }
-                }
-                Picker(language.text(.engineUse), selection: Binding(
-                    get: { EngineDesk.path(for: gameID) ?? "" },
-                    set: { EngineDesk.setOverride($0.isEmpty ? nil : $0, for: gameID) }
-                )) {
-                    Text(language.text(.engineFollow)).tag("")
-                    ForEach(engines) { engine in
-                        Text(engine.title).tag(engine.path)
-                    }
-                }
-                if !note.isEmpty {
-                    Text(note)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
     }
 
     private func reload() async {
@@ -202,25 +138,9 @@ struct EngineManagerPane: View {
             selectedPath = found.first { $0.path == saved }?.path ?? found.first?.path ?? ""
         }
     }
-
-    private func bindFile() {
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = true
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        if EngineDesk.rememberGlobal(url.path) {
-            selectedPath = (url.path as NSString).expandingTildeInPath
-            note = language.text(.engineSaved)
-            Task { await reload() }
-        } else {
-            note = language.text(.engineInvalid)
-        }
-    }
 }
 
 private enum EngineDeskPage {
-    case installs
-    case downloads
+    case hub
     case games
 }

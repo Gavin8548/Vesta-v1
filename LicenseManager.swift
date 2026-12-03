@@ -40,13 +40,23 @@ final class LicenseManager: ObservableObject {
     private var record: LicenseRecord
     private var didPrepare = false
 
-    /// 已激活，或仍在试用期内，才能使用 DXVK / Metal / Esync。开发阶段直接视为专业版。
+    /// 仅认服务端已确认的永久会员，不再把本地 license.json 激活标志或未登录本地试用视为 PRO 放行。
     var hasProAccess: Bool {
-        VestaDevelopmentAccess.enabled || record.allowsAdvanced || MembershipCenter.shared.isLifetimeVip
+        #if DEBUG
+        if VestaDevelopmentAccess.enabled {
+            return true
+        }
+        #endif
+        return MembershipCenter.shared.hasRemoteStatus && MembershipCenter.shared.isLifetimeVip
+    }
+
+    /// 本地 14 天试用状态（与服务端 PRO 会员严格分离，起始时间双写 Keychain 防删文件重置）。
+    var isInTrial: Bool {
+        record.isTrialActive
     }
 
     var hasSavedKey: Bool {
-        record.activated && !record.key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        false
     }
 
     private var openCheckoutAfterLogin = false
@@ -102,13 +112,14 @@ final class LicenseManager: ObservableObject {
     }
 
     static func localCheckoutIsReachable() async -> Bool {
-        guard let url = URL(string: "https://vesta-v1.onrender.com/api/public-config") else { return false }
-        var request = URLRequest(url: url, timeoutInterval: 2)
-        request.httpMethod = "GET"
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
-                  let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let response = try await VestaAPIClient.shared.requestData(
+                path: "api/public-config",
+                method: "GET",
+                retryable: true,
+                notifySlowUI: true
+            )
+            guard let json = try JSONSerialization.jsonObject(with: response.data) as? [String: Any],
                   let link = json["stripePaymentLink"] as? String,
                   link == stripePaymentURL else {
                 return false
@@ -155,87 +166,52 @@ final class LicenseManager: ObservableObject {
         trialDaysRemaining = record.trialDaysRemaining
     }
 
-    /// 开发模式不再假装已经开通。这里只读取本机授权文件，会员是否有效以后续 Supabase 查询为准。
+    /// 只读取本机试用记录，会员是否有效严格以服务端 Supabase / Render 状态为准。
     func prepareIfNeeded() {
         guard !didPrepare else { return }
         didPrepare = true
         var loaded = LicenseRecord.load()
         DeviceBinding.reconcile(&loaded)
         record = loaded
-        isActivated = hasSavedKey
+        isActivated = MembershipCenter.shared.hasRemoteStatus && MembershipCenter.shared.isLifetimeVip
         trialDaysRemaining = record.trialDaysRemaining
+        #if DEBUG
         guard !VestaDevelopmentAccess.enabled else { return }
-        LicenseGate.shared.setAdvanced(record.allowsAdvanced || MembershipCenter.shared.isLifetimeVip)
+        #endif
+        LicenseGate.shared.setAdvanced(MembershipCenter.shared.hasRemoteStatus && MembershipCenter.shared.isLifetimeVip)
     }
 
-    /// 密钥太短会拒绝。格式完整时先访问购买页，再把授权记在这台 Mac 上。
+    /// 已移除基于本地密钥长度与 gumroad 连通性的伪激活逻辑；仅允许通过服务端会员状态同步生效。
     func activateOnline(_ key: String) async {
-        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.count >= 8 else {
-            statusMessageKey = .keyTooShort
-            return
-        }
         guard !isActivating else { return }
         isActivating = true
-        let binding = await DeviceBinding.claim(
-            email: SupabaseManager.shared.currentUserEmail,
-            licenseKey: trimmed,
-            markActivated: true
-        )
-        if binding != .accepted {
-            switch binding {
-            case .otherDevice:
-                statusMessageKey = .deviceBoundElsewhere
-            case .otherEmail:
-                statusMessageKey = .deviceBoundOtherEmail
-            case .accepted, .unavailable, .notSaved:
-                statusMessageKey = .deviceBindFailed
-            }
-            if let error = DeviceBindingError.make(binding), error.showsAlert {
-                VestaNotice.show(title: L10n.string(.deviceBindTitle, language: L10n.savedLanguage()), message: error.message)
-            }
-            isActivating = false
-            return
-        }
-        let online = await Self.purchaseHostResponded()
-        var updated = record
-        updated.key = trimmed
-        updated.activated = true
-        guard updated.save() else {
-            statusMessageKey = .licenseKeychainFailed
-            isActivating = false
-            return
-        }
-        record = updated
-        isActivated = true
-        trialDaysRemaining = record.trialDaysRemaining
-        LicenseGate.shared.setAdvanced(record.allowsAdvanced)
-        statusMessageKey = online ? .activationSaved : .activationOffline
-        isActivating = false
+        defer { isActivating = false }
+        _ = await MembershipCenter.shared.refresh()
+        let serverVip = MembershipCenter.shared.hasRemoteStatus && MembershipCenter.shared.isLifetimeVip
+        isActivated = serverVip
+        statusMessageKey = serverVip ? .activationSaved : .notActivated
     }
 
-    /// 只重新读取钥匙串里的激活码，不查询云端账单。
+    func syncRemoteActivation(_ active: Bool) {
+        if isActivated != active {
+            isActivated = active
+        }
+    }
+
+    /// 刷新本地试用记录并同步服务端 PRO 门禁（不再依据本地 license.json 放行 PRO）。
     func reloadSavedLicense() {
         record = LicenseRecord.load()
         trialDaysRemaining = record.trialDaysRemaining
-        isActivated = hasSavedKey
+        let serverVip = MembershipCenter.shared.hasRemoteStatus && MembershipCenter.shared.isLifetimeVip
+        isActivated = serverVip
+        #if DEBUG
         guard !VestaDevelopmentAccess.enabled else {
-            statusMessageKey = isActivated ? .licenseRestoredLocal : .licenseRestoreEmpty
+            statusMessageKey = serverVip ? .licenseRestoredLocal : .licenseRestoreEmpty
             return
         }
-        LicenseGate.shared.setAdvanced(record.allowsAdvanced || MembershipCenter.shared.isLifetimeVip)
-        statusMessageKey = isActivated ? .licenseRestoredLocal : .licenseRestoreEmpty
-    }
-
-    private static func purchaseHostResponded() async -> Bool {
-        var request = URLRequest(url: purchaseURL, timeoutInterval: 8)
-        request.httpMethod = "GET"
-        do {
-            let (_, response) = try await URLSession.shared.data(for: request)
-            return response is HTTPURLResponse
-        } catch {
-            return false
-        }
+        #endif
+        LicenseGate.shared.setAdvanced(serverVip)
+        statusMessageKey = serverVip ? .licenseRestoredLocal : .licenseRestoreEmpty
     }
 }
 
@@ -289,6 +265,7 @@ struct VestaAuthMembershipView: View {
     @ObservedObject private var license = LicenseManager.shared
     @ObservedObject private var account = SupabaseManager.shared
     @ObservedObject private var membership = MembershipCenter.shared
+    @ObservedObject private var networkStatus = VestaNetworkStatus.shared
     @State private var email = ""
     @State private var emailCode = ""
     @State private var emailCodeSent = false
@@ -296,6 +273,8 @@ struct VestaAuthMembershipView: View {
     @State private var resendAvailableAt: Date?
     @State private var cooldownTick = Date()
     @State private var errorMessage = ""
+    @State private var canSelfUnbind = false
+    @State private var isUnbinding = false
 
     var body: some View {
         framed
@@ -397,12 +376,31 @@ struct VestaAuthMembershipView: View {
                     ProgressView()
                         .controlSize(.small)
                 }
+                if networkStatus.isWakingService && !networkStatus.wakingBannerMessage.isEmpty {
+                    HStack(spacing: 6) {
+                        ProgressView()
+                            .controlSize(.mini)
+                        Text(networkStatus.wakingBannerMessage)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .multilineTextAlignment(.center)
+                }
                 if !errorMessage.isEmpty {
                     Text(errorMessage)
                         .font(.caption)
                         .foregroundStyle(.red)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+                if canSelfUnbind {
+                    Button(language.text(.deviceSelfUnbind)) {
+                        VestaNotice.confirmDeviceUnbind {
+                            Task { await performSelfUnbind() }
+                        }
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(isUnbinding)
                 }
             }
         }
@@ -479,6 +477,7 @@ struct VestaAuthMembershipView: View {
             return
         }
         errorMessage = ""
+        canSelfUnbind = false
         isEmailAuthLoading = true
         defer { isEmailAuthLoading = false }
         do {
@@ -488,12 +487,26 @@ struct VestaAuthMembershipView: View {
             }
         } catch let error as DeviceBindingError {
             errorMessage = error.message
+            canSelfUnbind = (error == .otherDevice)
             if error.showsAlert {
                 VestaNotice.show(title: language.text(.deviceBindTitle), message: error.message)
             }
         } catch {
             errorMessage = AuthFeedback.message(for: error, send: false)
         }
+    }
+
+    private func performSelfUnbind() async {
+        isUnbinding = true
+        defer { isUnbinding = false }
+        if let err = await DeviceBinding.selfUnbind() {
+            errorMessage = err
+            return
+        }
+        canSelfUnbind = false
+        emailCodeSent = false
+        emailCode = ""
+        errorMessage = language.text(.deviceUnbindDone)
     }
 }
 

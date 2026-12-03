@@ -20,7 +20,6 @@
 		A30000000000000000000010 /* CompatibilityReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* CompatibilityReport.swift */; };
 		A30000000000000000000011 /* ComponentOTA.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* ComponentOTA.swift */; };
 		A30000000000000000000012 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* ContentView.swift */; };
-		A30000000000000000000013 /* CountryCodePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* CountryCodePicker.swift */; };
 		A30000000000000000000014 /* DeviceBinding.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* DeviceBinding.swift */; };
 		A30000000000000000000015 /* EngineDesk.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* EngineDesk.swift */; };
 		A30000000000000000000016 /* EngineDownloadPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* EngineDownloadPane.swift */; };
@@ -59,6 +58,24 @@
 		A30000000000000000000049 /* WineProcessCleanup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000049 /* WineProcessCleanup.swift */; };
 		A30000000000000000000050 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000050 /* Assets.xcassets */; };
 		A30000000000000000000051 /* MembershipCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000051 /* MembershipCenter.swift */; };
+		A30000000000000000000052 /* OverlayPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000052 /* OverlayPreferences.swift */; };
+		A30000000000000000000053 /* SystemTelemetryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000053 /* SystemTelemetryService.swift */; };
+		A30000000000000000000054 /* OverlayMemoryPurger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000054 /* OverlayMemoryPurger.swift */; };
+		A30000000000000000000055 /* VestaOverlayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000055 /* VestaOverlayPanel.swift */; };
+		A30000000000000000000056 /* OverlayWindowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000056 /* OverlayWindowManager.swift */; };
+		A30000000000000000000057 /* OverlayViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000057 /* OverlayViews.swift */; };
+		A30000000000000000000058 /* OverlayHUDCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000058 /* OverlayHUDCard.swift */; };
+		A30000000000000000000059 /* GameDetectionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000059 /* GameDetectionService.swift */; };
+		A30000000000000000000060 /* GameSaveScannerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000060 /* GameSaveScannerService.swift */; };
+		A30000000000000000000061 /* SaveSnapshotManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000061 /* SaveSnapshotManager.swift */; };
+		A30000000000000000000062 /* SaveTimeMachineCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000062 /* SaveTimeMachineCard.swift */; };
+		A30000000000000000000063 /* ExternalVolumeMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000063 /* ExternalVolumeMonitor.swift */; };
+		A30000000000000000000064 /* StorageMigrationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000064 /* StorageMigrationService.swift */; };
+		A30000000000000000000065 /* ExternalStorageCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000065 /* ExternalStorageCard.swift */; };
+		A30000000000000000000066 /* LocalEngineScannerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000066 /* LocalEngineScannerService.swift */; };
+		A30000000000000000000067 /* EngineInstallerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000067 /* EngineInstallerService.swift */; };
+		A30000000000000000000068 /* EngineManagerHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000068 /* EngineManagerHubView.swift */; };
+		A30000000000000000000069 /* VestaAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000069 /* VestaAPIClient.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -75,7 +92,6 @@
 		A20000000000000000000010 /* CompatibilityReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibilityReport.swift; sourceTree = "<group>"; };
 		A20000000000000000000011 /* ComponentOTA.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentOTA.swift; sourceTree = "<group>"; };
 		A20000000000000000000012 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		A20000000000000000000013 /* CountryCodePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryCodePicker.swift; sourceTree = "<group>"; };
 		A20000000000000000000014 /* DeviceBinding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceBinding.swift; sourceTree = "<group>"; };
 		A20000000000000000000015 /* EngineDesk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineDesk.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* EngineDownloadPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineDownloadPane.swift; sourceTree = "<group>"; };
@@ -114,6 +130,24 @@
 		A20000000000000000000049 /* WineProcessCleanup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WineProcessCleanup.swift; sourceTree = "<group>"; };
 		A20000000000000000000050 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000051 /* MembershipCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MembershipCenter.swift; sourceTree = "<group>"; };
+		A20000000000000000000052 /* OverlayPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayPreferences.swift; sourceTree = "<group>"; };
+		A20000000000000000000053 /* SystemTelemetryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemTelemetryService.swift; sourceTree = "<group>"; };
+		A20000000000000000000054 /* OverlayMemoryPurger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayMemoryPurger.swift; sourceTree = "<group>"; };
+		A20000000000000000000055 /* VestaOverlayPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VestaOverlayPanel.swift; sourceTree = "<group>"; };
+		A20000000000000000000056 /* OverlayWindowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayWindowManager.swift; sourceTree = "<group>"; };
+		A20000000000000000000057 /* OverlayViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayViews.swift; sourceTree = "<group>"; };
+		A20000000000000000000058 /* OverlayHUDCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayHUDCard.swift; sourceTree = "<group>"; };
+		A20000000000000000000059 /* GameDetectionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameDetectionService.swift; sourceTree = "<group>"; };
+		A20000000000000000000060 /* GameSaveScannerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSaveScannerService.swift; sourceTree = "<group>"; };
+		A20000000000000000000061 /* SaveSnapshotManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveSnapshotManager.swift; sourceTree = "<group>"; };
+		A20000000000000000000062 /* SaveTimeMachineCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveTimeMachineCard.swift; sourceTree = "<group>"; };
+		A20000000000000000000063 /* ExternalVolumeMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalVolumeMonitor.swift; sourceTree = "<group>"; };
+		A20000000000000000000064 /* StorageMigrationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageMigrationService.swift; sourceTree = "<group>"; };
+		A20000000000000000000065 /* ExternalStorageCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalStorageCard.swift; sourceTree = "<group>"; };
+		A20000000000000000000066 /* LocalEngineScannerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalEngineScannerService.swift; sourceTree = "<group>"; };
+		A20000000000000000000067 /* EngineInstallerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineInstallerService.swift; sourceTree = "<group>"; };
+		A20000000000000000000068 /* EngineManagerHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineManagerHubView.swift; sourceTree = "<group>"; };
+		A20000000000000000000069 /* VestaAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VestaAPIClient.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -150,7 +184,6 @@
 				A20000000000000000000010 /* CompatibilityReport.swift */,
 				A20000000000000000000011 /* ComponentOTA.swift */,
 				A20000000000000000000012 /* ContentView.swift */,
-				A20000000000000000000013 /* CountryCodePicker.swift */,
 				A20000000000000000000014 /* DeviceBinding.swift */,
 				A20000000000000000000015 /* EngineDesk.swift */,
 				A20000000000000000000016 /* EngineDownloadPane.swift */,
@@ -188,8 +221,58 @@
 				A20000000000000000000048 /* WineEngineInstaller.swift */,
 				A20000000000000000000049 /* WineProcessCleanup.swift */,
 				A20000000000000000000050 /* Assets.xcassets */,
+				A40000000000000000000001 /* Overlay */,
+				A40000000000000000000002 /* SaveTimeMachine */,
+				A40000000000000000000003 /* StorageMigration */,
+				A40000000000000000000004 /* EngineHub */,
+				A20000000000000000000069 /* VestaAPIClient.swift */,
 			);
 			name = "Untitled Project";
+			sourceTree = "<group>";
+		};
+		A40000000000000000000002 /* SaveTimeMachine */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000060 /* GameSaveScannerService.swift */,
+				A20000000000000000000061 /* SaveSnapshotManager.swift */,
+				A20000000000000000000062 /* SaveTimeMachineCard.swift */,
+			);
+			path = SaveTimeMachine;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000003 /* StorageMigration */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000063 /* ExternalVolumeMonitor.swift */,
+				A20000000000000000000064 /* StorageMigrationService.swift */,
+				A20000000000000000000065 /* ExternalStorageCard.swift */,
+			);
+			path = StorageMigration;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000004 /* EngineHub */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000066 /* LocalEngineScannerService.swift */,
+				A20000000000000000000067 /* EngineInstallerService.swift */,
+				A20000000000000000000068 /* EngineManagerHubView.swift */,
+			);
+			path = EngineHub;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000001 /* Overlay */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000052 /* OverlayPreferences.swift */,
+				A20000000000000000000053 /* SystemTelemetryService.swift */,
+				A20000000000000000000054 /* OverlayMemoryPurger.swift */,
+				A20000000000000000000055 /* VestaOverlayPanel.swift */,
+				A20000000000000000000056 /* OverlayWindowManager.swift */,
+				A20000000000000000000057 /* OverlayViews.swift */,
+				A20000000000000000000058 /* OverlayHUDCard.swift */,
+				A20000000000000000000059 /* GameDetectionService.swift */,
+			);
+			path = Overlay;
 			sourceTree = "<group>";
 		};
 		000000000000000000000020 /* Products */ = {
@@ -300,7 +383,6 @@
 				A30000000000000000000010 /* CompatibilityReport.swift in Sources */,
 				A30000000000000000000011 /* ComponentOTA.swift in Sources */,
 				A30000000000000000000012 /* ContentView.swift in Sources */,
-				A30000000000000000000013 /* CountryCodePicker.swift in Sources */,
 				A30000000000000000000014 /* DeviceBinding.swift in Sources */,
 				A30000000000000000000015 /* EngineDesk.swift in Sources */,
 				A30000000000000000000016 /* EngineDownloadPane.swift in Sources */,
@@ -337,6 +419,24 @@
 				A30000000000000000000047 /* VestaUserAlert.swift in Sources */,
 				A30000000000000000000048 /* WineEngineInstaller.swift in Sources */,
 				A30000000000000000000049 /* WineProcessCleanup.swift in Sources */,
+				A30000000000000000000052 /* OverlayPreferences.swift in Sources */,
+				A30000000000000000000053 /* SystemTelemetryService.swift in Sources */,
+				A30000000000000000000054 /* OverlayMemoryPurger.swift in Sources */,
+				A30000000000000000000055 /* VestaOverlayPanel.swift in Sources */,
+				A30000000000000000000056 /* OverlayWindowManager.swift in Sources */,
+				A30000000000000000000057 /* OverlayViews.swift in Sources */,
+				A30000000000000000000058 /* OverlayHUDCard.swift in Sources */,
+				A30000000000000000000059 /* GameDetectionService.swift in Sources */,
+				A30000000000000000000060 /* GameSaveScannerService.swift in Sources */,
+				A30000000000000000000061 /* SaveSnapshotManager.swift in Sources */,
+				A30000000000000000000062 /* SaveTimeMachineCard.swift in Sources */,
+				A30000000000000000000063 /* ExternalVolumeMonitor.swift in Sources */,
+				A30000000000000000000064 /* StorageMigrationService.swift in Sources */,
+				A30000000000000000000065 /* ExternalStorageCard.swift in Sources */,
+				A30000000000000000000066 /* LocalEngineScannerService.swift in Sources */,
+				A30000000000000000000067 /* EngineInstallerService.swift in Sources */,
+				A30000000000000000000068 /* EngineManagerHubView.swift in Sources */,
+				A30000000000000000000069 /* VestaAPIClient.swift in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */

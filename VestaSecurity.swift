@@ -9,9 +9,20 @@ import Foundation
 import LocalAuthentication
 import Security
 
-/// 开发测试阶段临时放行。恢复正式的设备绑定和许可证校验时，把 enabled 改回 false。
+/// 开发测试阶段临时放行：仅限 Debug 构建且显式传入启动参数 `-VestaDevAccess YES` 时生效；Release 编译期恒为 false。
 nonisolated enum VestaDevelopmentAccess {
-    static let enabled = true
+    #if DEBUG
+    static var enabled: Bool {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-VestaDevAccess"),
+              args.indices.contains(index + 1) else {
+            return false
+        }
+        return args[index + 1].trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "yes"
+    }
+    #else
+    static let enabled = false
+    #endif
 }
 
 nonisolated enum VestaKeychain {
@@ -24,9 +35,11 @@ nonisolated enum VestaKeychain {
     }
 
     static func load(account: String) -> Data? {
+        #if DEBUG
         if VestaDevelopmentAccess.enabled {
             return nil
         }
+        #endif
         let context = silentContext()
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -53,9 +66,11 @@ nonisolated enum VestaKeychain {
     }
 
     static func save(_ data: Data, account: String) -> Bool {
+        #if DEBUG
         if VestaDevelopmentAccess.enabled {
             return true
         }
+        #endif
         let base: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -187,9 +202,11 @@ nonisolated final class LicenseGate: @unchecked Sendable {
     }
 
     func allowsAdvanced() -> Bool {
+        #if DEBUG
         if VestaDevelopmentAccess.enabled {
             return true
         }
+        #endif
         lock.lock()
         defer { lock.unlock() }
         return advanced
@@ -202,6 +219,7 @@ struct LicenseRecord: Codable {
     var trialStart: Date
 
     private static let account = "license"
+    private static let trialKeychainAccount = "trial-start"
     private static let trialLength = 14
     private static let trialStartKey = "MyApp.trialStart"
     private static let activatedKey = "MyApp.licenseActivated"
@@ -212,28 +230,54 @@ struct LicenseRecord: Codable {
         return max(0, Self.trialLength - elapsed)
     }
 
-    var allowsAdvanced: Bool {
-        activated || trialDaysRemaining > 0
+    /// 仅表示本地 14 天试用是否仍在有效期内；与服务端 PRO 会员状态严格分离。
+    var isTrialActive: Bool {
+        trialDaysRemaining > 0
     }
 
     static func load() -> LicenseRecord {
+        let keychainStart = loadKeychainTrialStart()
+        var record: LicenseRecord
         if let data = try? Data(contentsOf: fileURL),
-           let record = try? JSONDecoder().decode(LicenseRecord.self, from: data) {
-            return record
+           let decoded = try? JSONDecoder().decode(LicenseRecord.self, from: data) {
+            record = decoded
+        } else {
+            let defaults = UserDefaults.standard
+            let start = keychainStart ?? (defaults.object(forKey: trialStartKey) as? Date) ?? Date()
+            record = LicenseRecord(
+                key: defaults.string(forKey: savedLicenseKey) ?? "",
+                activated: false,
+                trialStart: start
+            )
+            if record.save() {
+                defaults.removeObject(forKey: activatedKey)
+                defaults.removeObject(forKey: savedLicenseKey)
+                defaults.removeObject(forKey: trialStartKey)
+            }
         }
-        let defaults = UserDefaults.standard
-        let start = defaults.object(forKey: trialStartKey) as? Date ?? Date()
-        let record = LicenseRecord(
-            key: defaults.string(forKey: savedLicenseKey) ?? "",
-            activated: defaults.bool(forKey: activatedKey),
-            trialStart: start
-        )
-        if record.save() {
-            defaults.removeObject(forKey: activatedKey)
-            defaults.removeObject(forKey: savedLicenseKey)
-            defaults.removeObject(forKey: trialStartKey)
+        // 取 Keychain 与本地文件中更早的试用起始时间，防止删除 license.json 重置 14 天试用
+        if let keychainStart, keychainStart < record.trialStart {
+            record.trialStart = keychainStart
+            _ = record.save()
+        } else if keychainStart == nil || record.trialStart < (keychainStart ?? .distantFuture) {
+            saveKeychainTrialStart(record.trialStart)
         }
         return record
+    }
+
+    private static func loadKeychainTrialStart() -> Date? {
+        guard let data = VestaKeychain.load(account: trialKeychainAccount),
+              let raw = String(data: data, encoding: .utf8),
+              let interval = TimeInterval(raw) else {
+            return nil
+        }
+        return Date(timeIntervalSince1970: interval)
+    }
+
+    private static func saveKeychainTrialStart(_ date: Date) {
+        let raw = String(date.timeIntervalSince1970)
+        guard let data = raw.data(using: .utf8) else { return }
+        _ = VestaKeychain.save(data, account: trialKeychainAccount)
     }
 
     func save() -> Bool {

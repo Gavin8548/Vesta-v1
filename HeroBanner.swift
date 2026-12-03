@@ -5,6 +5,7 @@
 //
 
 import AppKit
+import ImageIO
 import SwiftUI
 
 struct HeroBanner: View {
@@ -356,7 +357,18 @@ private struct TechGridLines: View {
 
 @MainActor
 enum BannerSource {
-    private static let localCache = NSCache<NSString, NSImage>()
+    private static let localCache: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
+        cache.countLimit = 8
+        cache.totalCostLimit = 16 * 1024 * 1024
+        return cache
+    }()
+
+    static func purgeMemoryCache() {
+        autoreleasepool {
+            localCache.removeAllObjects()
+        }
+    }
 
     static func loadLocal(_ program: WindowsApp) async -> NSImage? {
         let key = [program.bannerImageURL ?? "", program.bannerImage ?? ""].joined(separator: "\n")
@@ -369,7 +381,8 @@ enum BannerSource {
             fileImage(bannerURL) ?? fileImage(bannerName)
         }.value ?? catalogImage(bannerName)
         if let image {
-            localCache.setObject(image, forKey: key as NSString)
+            let cost = max(Int(image.size.width * image.size.height * 4), 1024)
+            localCache.setObject(image, forKey: key as NSString, cost: cost)
         }
         return image
     }
@@ -409,6 +422,19 @@ enum BannerSource {
         if trimmed.hasPrefix("http://") || trimmed.hasPrefix("https://") { return nil }
         let path = (trimmed as NSString).expandingTildeInPath
         guard FileManager.default.fileExists(atPath: path) else { return nil }
+        let url = URL(fileURLWithPath: path)
+        // 使用 ImageIO 按 1280px 降采样解码，避免原尺寸 4K 大图常驻内存
+        if let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) {
+            let options: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceThumbnailMaxPixelSize: 1280,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceShouldCacheImmediately: true
+            ]
+            if let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
+                return NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+            }
+        }
         return NSImage(contentsOfFile: path)
     }
 

@@ -564,6 +564,16 @@ nonisolated enum AppLauncher {
             return failure(L10n.format(.appMissing, L10n.savedLanguage(), path))
         }
         let url = URL(fileURLWithPath: expanded)
+        let overlayEnv = OverlayEnvironmentProvider.macAppLaunchEnvironment()
+        if !overlayEnv.isEmpty {
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.activates = true
+            configuration.environment = overlayEnv
+            if (try? await NSWorkspace.shared.openApplication(at: url, configuration: configuration)) != nil {
+                log("NSWorkspace 已带 Overlay 参数打开 \(url.path) env=\(overlayEnv)")
+                return LaunchResult(succeeded: true, message: L10n.string(.macOpened, language: L10n.savedLanguage()))
+            }
+        }
         let opened = NSWorkspace.shared.open(url)
         if opened {
             log("NSWorkspace 已打开 \(url.path)")
@@ -1028,15 +1038,26 @@ nonisolated enum AppLauncher {
     /// FSync、ESync、MSync 只开其中一个。
     private static func graphicsEnvironment(_ request: LaunchRequest, host: HostEngine) -> [String: String] {
         var environment: [String: String] = [:]
-        if request.disablesRetina {
-            environment["WINE_ENABLE_RETINA"] = "0"
-        }
-        applyShaderCache(&environment, enabled: request.enablesShaderCache, usesDXVK: request.enablesDXVK)
+        let defaults = UserDefaults.standard
+        let globalRetina = defaults.object(forKey: "Vesta.graphics.globalRetina") == nil
+            ? true
+            : defaults.bool(forKey: "Vesta.graphics.globalRetina")
+        let globalDXVK = defaults.object(forKey: "Vesta.graphics.globalDXVK") == nil
+            ? true
+            : defaults.bool(forKey: "Vesta.graphics.globalDXVK")
+
+        let effectiveRetinaOff = request.disablesRetina || !globalRetina
+        environment["WINE_ENABLE_RETINA"] = effectiveRetinaOff ? "0" : "1"
+
+        let effectiveDXVK = request.enablesDXVK && globalDXVK
+        applyShaderCache(&environment, enabled: request.enablesShaderCache, usesDXVK: effectiveDXVK)
         guard LicenseGate.shared.allowsAdvanced() else {
-            print("【授权】试用已结束，已跳过 DXVK / DXMT / MetalFX / ESync / FSync / MSync")
+            EngineSelectionStore.applyEngineEnvironment(to: &environment)
+            OverlayEnvironmentProvider.applyRuntimeOverrides(to: &environment)
+            print("【授权】试用已结束，已跳过 DXVK / DXMT / MetalFX / ESync / FSync / MSync（已保留引擎路径与 Overlay 参数）")
             return environment
         }
-        if request.enablesDXVK {
+        if effectiveDXVK {
             environment["WINEDLLOVERRIDES"] = "d3d11,d3d10core,d3d9,dxgi=n"
         } else if request.enablesDXMT {
             environment["WINEDLLOVERRIDES"] = "d3d12,d3d11,d3d10core,d3d9,dxgi=n"
@@ -1061,7 +1082,9 @@ nonisolated enum AppLauncher {
         if request.enablesDXVK || request.enablesDXMT || request.enablesEsync || request.enablesFsync || request.enablesMsync {
             environment["WINE_LARGE_ADDRESS_AWARE"] = "1"
         }
-        print("【Wine 调优】后端=\(backendLabel(request)) MetalFX=\(environment["D3DM_ENABLE_METALFX"] == "1") FSync=\(fsync) ESync=\(environment["WINEESYNC"] == "1") MSync=\(environment["WINEMSYNC"] == "1") Retina=\(request.disablesRetina ? "off" : "on") Cache=\(request.enablesShaderCache)")
+        EngineSelectionStore.applyEngineEnvironment(to: &environment)
+        OverlayEnvironmentProvider.applyRuntimeOverrides(to: &environment)
+        print("【Wine 调优】后端=\(backendLabel(request)) DX11首选=\(environment["VESTA_DX11_BACKEND"] ?? "dxmt") MetalFX=\(environment["D3DM_ENABLE_METALFX"] == "1") MetalHUD=\(environment["MTL_HUD_ENABLED"] == "1") FPSCap=\(environment["DXVK_FRAME_RATE"] ?? "uncapped") FSync=\(fsync) ESync=\(environment["WINEESYNC"] == "1") MSync=\(environment["WINEMSYNC"] == "1") Retina=\(request.disablesRetina ? "off" : "on") Cache=\(request.enablesShaderCache)")
         return environment
     }
 
@@ -1112,6 +1135,11 @@ nonisolated enum AppLauncher {
         process.executableURL = executable
         process.arguments = arguments
         var environment = ProcessInfo.processInfo.environment
+        if OverlayEnvironmentProvider.effectiveFrameRateCap() == nil {
+            for key in OverlayEnvironmentProvider.frameRateEnvKeys {
+                environment.removeValue(forKey: key)
+            }
+        }
         for (key, value) in extra {
             environment[key] = value
         }

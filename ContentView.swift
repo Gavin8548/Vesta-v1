@@ -29,15 +29,18 @@ struct ContentView: View {
     @State private var importError = ""
 
     @EnvironmentObject private var appearanceController: AppearanceController
-    @State private var restoresLastBottle = true
+    @AppStorage("Vesta.settings.restoresLastBottle") private var restoresLastBottle = true
     @AppStorage("MyApp.showsMenuBar") private var showsRunningInMenuBar = true
-    @State private var enablesDXVK = true
-    @State private var enablesRetina = true
+    @AppStorage("Vesta.graphics.globalDXVK") private var enablesDXVK = true
+    @AppStorage("Vesta.graphics.globalRetina") private var enablesRetina = true
     @State private var didLoadLibrary = false
     @State private var isUninstalling = false
     @State private var lifetimeWatch: Task<Void, Never>?
     @State private var refreshMembershipWhenActive = false
     @Environment(\.scenePhase) private var scenePhase
+    @EnvironmentObject private var language: LanguageManager
+    @ObservedObject private var overlayManager = OverlayWindowManager.shared
+    @ObservedObject private var overlaySettings = OverlaySettingsStore.shared
 
     var body: some View {
         VStack(spacing: 0) {
@@ -47,11 +50,42 @@ struct ContentView: View {
             .frame(minWidth: 920, idealWidth: 920, maxWidth: .infinity, minHeight: 580, idealHeight: 580, maxHeight: .infinity)
             .background(.background)
             .modifier(importChrome)
+            .toolbar {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button {
+                        overlayManager.setMiniPillEnabled(!overlayManager.isMiniPillVisible)
+                    } label: {
+                        Label(
+                            language.currentLanguage == .chinese ? "左上角 HUD" : "Mini HUD",
+                            systemImage: overlayManager.isMiniPillVisible ? "pip.fill" : "pip"
+                        )
+                    }
+                    .help(language.currentLanguage == .chinese ? "切换左上角极简性能悬浮框（始终显示 / 关闭）" : "Toggle Top-Left Mini Performance HUD")
+
+                    Button {
+                        overlayManager.toggleDrawer()
+                    } label: {
+                        Label(
+                            language.currentLanguage == .chinese ? "游戏浮窗" : "Game Overlay",
+                            systemImage: "rectangle.inset.topright.filled"
+                        )
+                    }
+                    .help(language.currentLanguage == .chinese
+                          ? "呼出/收起 Game Overlay 预览 (\(overlaySettings.hotkeyPreset.displayLabel))"
+                          : "Toggle Game Overlay Preview (\(overlaySettings.hotkeyPreset.displayLabel))")
+                }
+            }
             .onChange(of: section) { _, newSection in
                 focusSelection(for: newSection)
             }
             .onChange(of: selectedProgramID) { _, newID in
                 matchBottle(to: newID)
+                overlaySettings.syncActiveGame(from: programs, selectedID: newID, language: language.currentLanguage)
+            }
+            .onChange(of: selectedBottleID) { _, newBottleID in
+                if restoresLastBottle, let newBottleID {
+                    UserDefaults.standard.set(newBottleID, forKey: "Vesta.settings.lastBottleID")
+                }
             }
             .onAppear {
                 VestaMainWindow.enableNativeControls()
@@ -61,6 +95,7 @@ struct ContentView: View {
             }
             .onChange(of: programs.contains(where: \.isRunning)) { _, _ in
                 pushRunningStatus()
+                overlaySettings.syncActiveGame(from: programs, selectedID: selectedProgramID, language: language.currentLanguage)
             }
             .onChange(of: showsRunningInMenuBar) { _, _ in
                 pushRunningStatus()
@@ -74,6 +109,11 @@ struct ContentView: View {
             .onReceive(NotificationCenter.default.publisher(for: .vestaUninstallGame)) { note in
                 guard let id = note.userInfo?["id"] as? UUID else { return }
                 Task { await uninstall(id) }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .vestaOpenOverlaySettings)) { _ in
+                section = .settings
+                settingsPane = .overlay
+                NSApp.activate(ignoringOtherApps: true)
             }
             .onChange(of: programs.contains { $0.isRunning || $0.isLaunching }) { _, active in
                 syncLifetimeWatch(active)
@@ -417,7 +457,13 @@ struct ContentView: View {
         }
         bottles = Bottle.samples
         if selectedBottleID == nil {
-            selectedBottleID = bottles.first?.id
+            if restoresLastBottle,
+               let savedBottleID = UserDefaults.standard.string(forKey: "Vesta.settings.lastBottleID"),
+               bottles.contains(where: { $0.id == savedBottleID }) {
+                selectedBottleID = savedBottleID
+            } else {
+                selectedBottleID = bottles.first?.id
+            }
         }
         AppLibraryStore.load(into: &programs)
         if let selectedProgramID, !programs.contains(where: { $0.id == selectedProgramID }) {
@@ -432,6 +478,7 @@ struct ContentView: View {
         pushRunningStatus()
         verifyStoredEngineAndPrefix()
         reconcileProcessLifetimes()
+        overlaySettings.syncActiveGame(from: programs, selectedID: selectedProgramID, language: language.currentLanguage)
         syncLifetimeWatch(programs.contains { $0.isRunning || $0.isLaunching })
         Task.detached(priority: .utility) {
             GameRemoval.purgeBlockedRemnants()
@@ -657,7 +704,8 @@ private struct MainDetailColumn: View {
                 programs: $programs,
                 bottles: $bottles,
                 selectedBottleID: $selectedBottleID,
-                selectedID: selectedProgramID
+                selectedID: selectedProgramID,
+                showsOverlayCenter: section == .macTools
             )
         }
     }

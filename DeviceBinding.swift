@@ -137,9 +137,11 @@ enum DeviceBinding {
         case .unavailable, .same, .bound, .unbound:
             break
         }
+        #if DEBUG
         if VestaDevelopmentAccess.enabled {
             return .accepted
         }
+        #endif
         guard let digest = DeviceFingerprint.digest, let deviceID = DeviceFingerprint.deviceID else {
             return .unavailable
         }
@@ -184,9 +186,11 @@ enum DeviceBinding {
 
     /// 启动时只读。文件里的激活状态必须和这台 Mac 的钥匙串一致。
     static func reconcile(_ record: inout LicenseRecord) {
+        #if DEBUG
         if VestaDevelopmentAccess.enabled {
             return
         }
+        #endif
         guard let digest = DeviceFingerprint.digest else { return }
         if let credential = DeviceCredentialStore.load(), credential.digest == digest, credential.activated {
             record.activated = true
@@ -255,6 +259,8 @@ enum DeviceServerSync {
 
 extension DeviceBinding {
     static var suppressAutoBind = false
+    /// 当登录因账号已绑定其他设备被拦截并退出本地会话时，仅在内存中暂存一次短期令牌供用户点击「自助换机解绑」。
+    static var pendingUnbindToken: String?
     static let otherMacMessage = "该账号已绑定其他 Mac，请先在原设备解绑或点击下方自助换机解绑"
 
     static func syncServerMachine() async -> DeviceServerSync {
@@ -267,31 +273,41 @@ extension DeviceBinding {
     }
 
     static func selfUnbind() async -> String? {
-        guard let token = await accessToken() else { return L10n.string(.deviceBindFailed, language: L10n.savedLanguage()) }
-        var request = URLRequest(url: base.appending(path: "api/membership/unbind-device"), timeoutInterval: 8)
-        request.httpMethod = "POST"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let resolvedToken: String?
+        if let active = await accessToken() {
+            resolvedToken = active
+        } else {
+            resolvedToken = pendingUnbindToken
+        }
+        guard let token = resolvedToken else { return L10n.string(.deviceBindFailed, language: L10n.savedLanguage()) }
+        // 解绑含 30 天冷却副作用，非幂等操作：禁止自动重试（retryable: false）
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse else { return L10n.string(.deviceBindFailed, language: L10n.savedLanguage()) }
-            if http.statusCode == 200 {
-                suppressAutoBind = true
-                return nil
+            _ = try await VestaAPIClient.shared.requestData(
+                path: "api/membership/unbind-device",
+                method: "POST",
+                bearerToken: token,
+                retryable: false,
+                notifySlowUI: true
+            )
+            suppressAutoBind = true
+            pendingUnbindToken = nil
+            return nil
+        } catch let apiError as VestaAPIError {
+            if case .clientError(let status, let data) = apiError {
+                if status == 429 {
+                    return L10n.string(.deviceUnbindCooldown, language: L10n.savedLanguage())
+                }
+                let payload = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["message"] as? String
+                if let payload, payload.contains(where: { $0.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) } }) {
+                    return payload
+                }
+                return L10n.string(.deviceBindFailed, language: L10n.savedLanguage())
             }
-            if http.statusCode == 429 {
-                return L10n.string(.deviceUnbindCooldown, language: L10n.savedLanguage())
-            }
-            let payload = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["message"] as? String
-            if let payload, payload.contains(where: { $0.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) } }) {
-                return payload
-            }
-            return L10n.string(.deviceBindFailed, language: L10n.savedLanguage())
+            return apiError.userFacingMessage()
         } catch {
             return L10n.string(.authNetworkFailed, language: L10n.savedLanguage())
         }
     }
-
-    private static let base = URL(string: "https://vesta-v1.onrender.com")!
 
     private static func accessToken() async -> String? {
         guard let session = try? await SupabaseManager.shared.client.auth.session,
@@ -302,12 +318,15 @@ extension DeviceBinding {
     }
 
     private static func readDevice(token: String) async -> DeviceServerSync {
-        var request = URLRequest(url: base.appending(path: "api/membership/device"), timeoutInterval: 8)
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200,
-                  let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            let response = try await VestaAPIClient.shared.requestData(
+                path: "api/membership/device",
+                method: "GET",
+                bearerToken: token,
+                retryable: true,
+                notifySlowUI: true
+            )
+            guard let json = try JSONSerialization.jsonObject(with: response.data) as? [String: Any] else {
                 return .unavailable
             }
             return (json["bound"] as? Bool == true) ? .same : .unbound
@@ -317,21 +336,28 @@ extension DeviceBinding {
     }
 
     private static func postJSON(path: String, token: String, body: [String: String]) async -> DeviceServerSync {
-        var request = URLRequest(url: base.appending(path: path), timeoutInterval: 8)
-        request.httpMethod = "POST"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        guard let payload = try? JSONSerialization.data(withJSONObject: body) else { return .unavailable }
+        // bind-device 在服务端（device.js + bind_machine_for_user）具备幂等语义（同机返回 same: true，异机返回 409），
+        // 因此仅在网络超时/5xx 冷启动时允许重试 1 次，409/4xx 绝不重试。
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse else { return .unavailable }
-            if http.statusCode == 409 { return .other }
-            guard http.statusCode == 200,
-                  let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            let response = try await VestaAPIClient.shared.requestData(
+                path: path,
+                method: "POST",
+                bearerToken: token,
+                jsonBody: payload,
+                retryable: true,
+                notifySlowUI: true
+            )
+            guard let json = try JSONSerialization.jsonObject(with: response.data) as? [String: Any] else {
                 return .unavailable
             }
             if json["same"] as? Bool == true { return .same }
             return .bound
+        } catch let apiError as VestaAPIError {
+            if case .clientError(let status, _) = apiError, status == 409 {
+                return .other
+            }
+            return .unavailable
         } catch {
             return .unavailable
         }
@@ -342,6 +368,7 @@ struct DeviceIdentityCard: View {
     @EnvironmentObject private var language: LanguageManager
     @ObservedObject private var membership = MembershipCenter.shared
     @ObservedObject private var account = SupabaseManager.shared
+    @ObservedObject private var networkStatus = VestaNetworkStatus.shared
     @State private var copied = false
     @State private var unbindMessage = ""
     @State private var unbindFailed = false
@@ -362,6 +389,15 @@ struct DeviceIdentityCard: View {
                     .font(.caption)
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if networkStatus.isWakingService && !networkStatus.wakingBannerMessage.isEmpty {
+                HStack(spacing: 6) {
+                    ProgressView()
+                        .controlSize(.mini)
+                    Text(networkStatus.wakingBannerMessage)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             if !unbindMessage.isEmpty {
                 Text(unbindMessage)
