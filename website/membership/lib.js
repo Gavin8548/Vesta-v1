@@ -2,22 +2,51 @@ import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const SESSION_ID_PATTERN = /^cs_(test|live)_[A-Za-z0-9]{10,128}$/;
+const MAX_MARK_READ_IDS = 100;
 const ACTIVATION_TITLE = "永久会员已正式开通";
 const ACTIVATION_BODY = "感谢你对 Vesta 的支持！你的账号已成功升级为【永久会员】，所有永久会员权益与 Steam 游戏导入/使用权限现已生效。";
 const REFUND_TITLE = "退款导致会员权益已变更";
 const REFUND_BODY = "这笔付款已退款，永久会员权益已收回。如果这不是你本人的操作，请联系支持。";
 
+export function isProductionEnv(env = process.env) {
+  return env.NODE_ENV === "production" || env.RENDER === "true" || env.NETLIFY === "true";
+}
+
+function configError(message) {
+  const error = new Error(message);
+  error.statusCode = 503;
+  return error;
+}
+
 export function runtimeFromEnv(env = process.env) {
-  const storeKind = (env.MEMBERSHIP_STORE || "").trim() || (env.SUPABASE_SERVICE_ROLE_KEY ? "supabase" : "memory");
-  if (storeKind === "supabase" && !env.SUPABASE_SERVICE_ROLE_KEY) {
-    throw new Error("SUPABASE_SERVICE_ROLE_KEY 未设置，不能连接正式会员库");
+  const production = isProductionEnv(env);
+  const requestedStore = (env.MEMBERSHIP_STORE || "").trim();
+
+  if (production) {
+    if (requestedStore && requestedStore !== "supabase") {
+      throw configError("生产环境禁止使用非 supabase 存储模式");
+    }
+    const missing = [];
+    if (!env.SUPABASE_SERVICE_ROLE_KEY) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+    if (!env.STRIPE_WEBHOOK_SECRET) missing.push("STRIPE_WEBHOOK_SECRET");
+    if (!env.STRIPE_SECRET_KEY) missing.push("STRIPE_SECRET_KEY");
+    if (missing.length > 0) {
+      throw configError(`生产环境缺少必需配置：${missing.join(", ")}`);
+    }
   }
-  const stripeKey = env.STRIPE_SECRET_KEY || "sk_test_local_placeholder";
+
+  const storeKind = !production && requestedStore === "memory" ? "memory" : "supabase";
+  if (storeKind === "supabase" && !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw configError("SUPABASE_SERVICE_ROLE_KEY 未设置，不能连接正式会员库（本地调试请显式设置 MEMBERSHIP_STORE=memory）");
+  }
+  const stripeKey = env.STRIPE_SECRET_KEY || (storeKind === "memory" ? "sk_test_local_placeholder" : "");
   return {
     env,
+    production,
     storeKind,
     webhookSecret: env.STRIPE_WEBHOOK_SECRET || (storeKind === "memory" ? "whsec_test_local" : ""),
-    stripe: new Stripe(stripeKey),
+    stripe: new Stripe(stripeKey || "sk_test_unconfigured"),
     store: storeKind === "supabase" ? createSupabaseStore(env) : createMemoryStore(),
     paymentLink: env.STRIPE_PAYMENT_LINK || "https://buy.stripe.com/7sY7sL14b4RDfI6gKAbV604",
     supabaseUrl: env.SUPABASE_URL || "https://dcjizvqlqfczxxzafdrn.supabase.co",
@@ -83,8 +112,12 @@ export async function handleWebhook(runtime, rawBody, signature) {
 }
 
 export async function handleStatus(runtime, sessionId, authorization) {
-  if (sessionId) {
-    const row = await runtime.store.statusBySession(sessionId);
+  const cleanSessionId = stringOrEmpty(sessionId);
+  if (cleanSessionId) {
+    if (!SESSION_ID_PATTERN.test(cleanSessionId)) {
+      return { status: 400, body: { error: "invalid_session_id" } };
+    }
+    const row = await runtime.store.statusBySession(cleanSessionId);
     if (!row) {
       return { status: 200, body: { isLifetimeVip: false, ready: false, paymentStatus: "pending" } };
     }
@@ -117,6 +150,9 @@ export async function handleNotifications(runtime, authorization) {
 export async function handleMarkRead(runtime, authorization, payload) {
   const user = await userFromAuthorization(runtime, authorization);
   if (!user) return { status: 401, body: { error: "unauthorized" } };
+  if (Array.isArray(payload?.ids) && payload.ids.length > MAX_MARK_READ_IDS) {
+    return { status: 400, body: { error: "too_many_ids" } };
+  }
   const ids = Array.isArray(payload?.ids) ? payload.ids.filter((id) => UUID_PATTERN.test(String(id))) : [];
   await runtime.store.markRead(user.id, { all: payload?.all === true, ids });
   const messages = await runtime.store.listNotifications(user.id);
@@ -164,7 +200,12 @@ async function activatePaidSession(runtime, eventId, session) {
 
 export async function userFromAuthorization(runtime, authorization) {
   const header = stringOrEmpty(authorization);
-  if (runtime.storeKind === "memory") {
+  const allowMemoryAuth =
+    runtime.storeKind === "memory"
+    && !runtime.production
+    && !isProductionEnv(runtime.env)
+    && (runtime.env?.MEMBERSHIP_STORE || "").trim() === "memory";
+  if (allowMemoryAuth) {
     const matched = /^Bearer memory:([0-9a-f-]{36})$/i.exec(header);
     if (!matched || !UUID_PATTERN.test(matched[1])) return null;
     return { id: matched[1].toLowerCase() };

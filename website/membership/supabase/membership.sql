@@ -386,6 +386,11 @@ create policy notifications_mark_read on public.notifications
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
 
+drop policy if exists profiles_select_own on public.profiles;
+create policy profiles_select_own on public.profiles
+  for select to authenticated
+  using (id = auth.uid());
+
 grant select on public.orders to authenticated;
 grant select, update on public.notifications to authenticated;
 grant select on public.profiles to authenticated;
@@ -442,7 +447,7 @@ begin
   insert into public.profiles (id, username)
   values (p_user_id, 'vesta')
   on conflict (id) do nothing;
-  select machine_id into current_machine from public.profiles where id = p_user_id;
+  select machine_id into current_machine from public.profiles where id = p_user_id for update;
   if current_machine is null or btrim(current_machine) = '' then
     update public.profiles
       set machine_id = btrim(p_machine_id),

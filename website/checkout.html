@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>开通永久会员 — Vesta</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0/dist/umd/supabase.js" integrity="sha384-3Sgm1bFlHa+gvzgZCHY6SyQwlKZpsgWl0qwxcwsypsSZQvo1vV1miPkn7n1lU1/L" crossorigin="anonymous"></script>
   <script src="auth-client.js"></script>
   <link rel="stylesheet" href="membership.css" />
 </head>
@@ -12,57 +12,133 @@
   <main class="card">
     <p class="mark">Vesta</p>
     <h1>开通永久会员 · A$29.99</h1>
-    <p id="status">已登录才会进入付款页，避免付款无法绑到你的账号。标价 A$29.99，与 Stripe Payment Link 一致。</p>
+    <p id="status">正在确认登录账号，请稍候。标价 A$29.99，与 Stripe 付款页一致。</p>
+    <div id="account-box" class="note hidden">
+      <p id="account-label" style="margin:0;font-size:13px;color:rgba(255,255,255,.6);">即将开通永久会员的目标邮箱</p>
+      <p id="account-email" style="margin:0;font-size:18px;font-weight:600;color:#fff;word-break:break-all;"></p>
+      <p id="mismatch-warning" class="hidden" style="margin:4px 0 0;font-size:13px;color:#ffd60a;"></p>
+    </div>
+    <div id="actions" class="row hidden" style="margin-top:18px;">
+      <button type="button" id="confirm-pay" class="hidden">确认并前往付款</button>
+      <a id="login-link" class="button hidden" href="/login?next=/checkout">前往登录</a>
+      <button type="button" id="switch-account" class="hidden" style="background:rgba(255,255,255,.14);">切换账号</button>
+    </div>
   </main>
   <script>
     const status = document.getElementById("status");
+    const accountBox = document.getElementById("account-box");
+    const accountEmail = document.getElementById("account-email");
+    const mismatchWarning = document.getElementById("mismatch-warning");
+    const actions = document.getElementById("actions");
+    const confirmPay = document.getElementById("confirm-pay");
+    const loginLink = document.getElementById("login-link");
+    const switchAccount = document.getElementById("switch-account");
     const pendingKey = "vesta.pendingPayment";
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
     function fail(message) {
       status.textContent = message;
+      accountBox.classList.add("hidden");
+      actions.classList.add("hidden");
     }
 
-    async function start() {
-      const config = await fetch("/api/public-config").then((response) => {
-        if (!response.ok) throw new Error("配置接口没有就绪");
-        return response.json();
-      });
-      if (!config.supabaseUrl || !config.supabaseKey) {
-        fail("服务器还没有配置 SUPABASE_ANON_KEY，所以不能确认是哪个账号在付款。");
-        return;
-      }
-      if (!config.stripePaymentLink) {
-        fail("服务器还没有配置 Stripe Payment Link。");
-        return;
-      }
-      const client = window.vestaCreateClient(config.supabaseUrl, config.supabaseKey);
-      const { data } = await client.auth.getSession();
-      const hinted = new URLSearchParams(window.location.search);
-      const hintedId = (hinted.get("client_reference_id") || "").toLowerCase();
-      const hintedEmail = (hinted.get("prefilled_email") || "").trim();
-      const hintedUser = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(hintedId)
-        && hintedEmail.includes("@")
-        ? { id: hintedId, email: hintedEmail }
-        : null;
-      const sessionUser = data.session?.user?.id && data.session.user.email
-        ? { id: data.session.user.id, email: data.session.user.email }
-        : null;
-      const user = hintedUser || sessionUser;
-      if (!user) {
-        window.location.replace("/login?next=/checkout");
-        return;
-      }
+    function proceedToStripe(paymentLink, user) {
       localStorage.setItem(pendingKey, JSON.stringify({
         userId: user.id,
         startedAt: new Date().toISOString()
       }));
-      const url = new URL(config.stripePaymentLink);
+      const url = new URL(paymentLink);
       url.searchParams.set("client_reference_id", user.id);
       url.searchParams.set("prefilled_email", user.email);
-      window.location.replace(url.toString());
+      window.location.assign(url.toString());
     }
 
-    start().catch((error) => fail(error.message || "暂时不能打开付款页"));
+    async function start() {
+      const config = await fetch("/api/public-config", { cache: "no-store" }).then((response) => {
+        if (!response.ok) throw new Error("服务暂时不可用，请稍后再试。");
+        return response.json();
+      });
+      if (!config.supabaseUrl || !config.supabaseKey || !config.stripePaymentLink) {
+        fail("服务暂时不可用，请稍后再试。");
+        return;
+      }
+
+      const client = window.vestaCreateClient(config.supabaseUrl, config.supabaseKey);
+      const { data } = await client.auth.getSession();
+      const hinted = new URLSearchParams(window.location.search);
+      const hintedId = (hinted.get("client_reference_id") || "").trim().toLowerCase();
+      const hintedEmail = (hinted.get("prefilled_email") || "").trim();
+      const hintedUser = UUID_RE.test(hintedId) && hintedEmail.includes("@")
+        ? { id: hintedId, email: hintedEmail }
+        : null;
+      const sessionUser = data.session?.user?.id && data.session.user.email
+        ? { id: String(data.session.user.id).toLowerCase(), email: data.session.user.email }
+        : null;
+
+      actions.classList.remove("hidden");
+
+      if (sessionUser) {
+        const hasMismatch = Boolean(
+          hintedUser && (
+            hintedUser.id !== sessionUser.id
+            || hintedUser.email.toLowerCase() !== sessionUser.email.toLowerCase()
+          )
+        );
+        accountBox.classList.remove("hidden");
+        accountEmail.textContent = sessionUser.email;
+        if (hasMismatch) {
+          status.textContent = "检测到链接中的账号与当前已登录账号不一致，已默认锁定为当前登录账号。";
+          mismatchWarning.textContent = `当前已登录：${sessionUser.email}（链接参数指向：${hintedUser.email}）。如需为其他账号开通，请先切换账号。`;
+          mismatchWarning.classList.remove("hidden");
+        } else {
+          status.textContent = "请核对以下账号邮箱，确认无误后再前往 Stripe 付款。";
+        }
+        confirmPay.textContent = "确认并前往付款";
+        confirmPay.classList.remove("hidden");
+        switchAccount.classList.remove("hidden");
+        confirmPay.addEventListener("click", () => {
+          confirmPay.disabled = true;
+          proceedToStripe(config.stripePaymentLink, sessionUser);
+        });
+        switchAccount.addEventListener("click", async () => {
+          await client.auth.signOut();
+          window.location.replace("/login?next=/checkout");
+        });
+        return;
+      }
+
+      if (hintedUser) {
+        status.textContent = "当前浏览器尚未登录。为避免付款绑定到错误账号，不会自动跳转，请先登录或核对目标邮箱后手动确认。";
+        accountBox.classList.remove("hidden");
+        accountEmail.textContent = hintedUser.email;
+        mismatchWarning.textContent = "提示：若此链接并非来自你本人的 Vesta 客户端，请勿直接付款，建议先使用本人邮箱登录。";
+        mismatchWarning.classList.remove("hidden");
+        loginLink.textContent = "先登录账号（推荐）";
+        loginLink.classList.remove("hidden");
+        confirmPay.textContent = "我已核对邮箱，继续付款";
+        confirmPay.style.background = "rgba(255,255,255,.14)";
+        confirmPay.classList.remove("hidden");
+        confirmPay.addEventListener("click", async () => {
+          const accepted = window.vestaConfirm
+            ? await window.vestaConfirm({
+                title: "确认付款绑定账号",
+                body: `永久会员将直接绑定到邮箱：${hintedUser.email}。请确认这是你本人的 Vesta 账号。`,
+                confirmLabel: "确认并前往付款"
+              })
+            : false;
+          if (!accepted) return;
+          confirmPay.disabled = true;
+          proceedToStripe(config.stripePaymentLink, hintedUser);
+        });
+        return;
+      }
+
+      status.textContent = "请先登录你的 Vesta 账号，再前往开通永久会员。";
+      loginLink.textContent = "前往登录";
+      loginLink.classList.remove("hidden");
+    }
+
+    start().catch(() => fail("服务暂时不可用，请稍后再试。"));
   </script>
 </body>
 </html>

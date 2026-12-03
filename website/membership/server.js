@@ -1,4 +1,5 @@
 import express from "express";
+import rateLimit from "express-rate-limit";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -20,6 +21,59 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const runtime = runtimeFromEnv(process.env);
 const app = express();
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
+
+const CSP_HEADER = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://vesta-v1.onrender.com https://*.supabase.co wss://*.supabase.co",
+  "frame-src https://buy.stripe.com https://checkout.stripe.com https://js.stripe.com",
+  "form-action 'self' https://buy.stripe.com https://checkout.stripe.com"
+].join("; ");
+
+app.use((_request, response, next) => {
+  response.setHeader("X-Frame-Options", "DENY");
+  response.setHeader("X-Content-Type-Options", "nosniff");
+  response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  response.setHeader("Content-Security-Policy", CSP_HEADER);
+  next();
+});
+
+const adminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "rate_limited" }
+});
+
+const statusLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "rate_limited" }
+});
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: (request) => request.path.startsWith("/membership/admin") || request.path === "/membership/status",
+  message: { error: "rate_limited" }
+});
+
+app.use("/api/membership/admin", adminLimiter);
+app.use("/api/membership/status", statusLimiter);
+app.use("/api", apiLimiter);
 
 app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async (request, response) => {
   try {
@@ -32,6 +86,17 @@ app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async
 });
 
 app.use(express.json({ limit: "32kb" }));
+app.use((error, _request, response, next) => {
+  if (error?.type === "entity.parse.failed" || (error instanceof SyntaxError && error.status === 400)) {
+    response.status(400).json({ error: "invalid_json" });
+    return;
+  }
+  if (error?.type === "entity.too.large") {
+    response.status(413).json({ error: "payload_too_large" });
+    return;
+  }
+  next(error);
+});
 
 app.get("/api/public-config", (_request, response) => {
   response.json(publicConfig(runtime));
@@ -107,25 +172,34 @@ app.post("/api/membership/admin/clear-machine", async (request, response) => {
   }
 });
 
-app.get(["/payment/success", "/login", "/checkout", "/messages", "/account"], (request, response) => {
-  const file = {
-    "/payment/success": "payment/success.html",
-    "/login": "login.html",
-    "/checkout": "checkout.html",
-    "/messages": "messages.html",
-    "/account": "account.html"
-  }[request.path];
-  response.sendFile(path.join(root, file));
+const PUBLIC_STATIC_FILES = {
+  "/": "index.html",
+  "/index.html": "index.html",
+  "/login": "login.html",
+  "/login.html": "login.html",
+  "/checkout": "checkout.html",
+  "/checkout.html": "checkout.html",
+  "/messages": "messages.html",
+  "/messages.html": "messages.html",
+  "/account": "account.html",
+  "/account.html": "account.html",
+  "/payment/success": "payment/success.html",
+  "/payment/success.html": "payment/success.html",
+  "/auth-client.js": "auth-client.js",
+  "/membership.css": "membership.css",
+  "/vesta-mark.png": "vesta-mark.png",
+  "/downloads/Vesta.dmg": "downloads/Vesta.dmg",
+  "/downloads/Vesta-v1.dmg": "downloads/Vesta-v1.dmg"
+};
+
+app.get(Object.keys(PUBLIC_STATIC_FILES), (request, response) => {
+  const relativePath = PUBLIC_STATIC_FILES[request.path];
+  response.sendFile(path.join(root, relativePath));
 });
 
-app.use((request, response, next) => {
-  if (request.path.startsWith("/membership") || request.path.startsWith("/netlify")) {
-    response.status(404).end();
-    return;
-  }
-  next();
+app.use((_request, response) => {
+  response.status(404).end();
 });
-app.use(express.static(root));
 
 const port = Number(process.env.PORT || 8787);
 const host = process.env.HOST || "0.0.0.0";

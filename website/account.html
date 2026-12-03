@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>账户 — Vesta</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0/dist/umd/supabase.js" integrity="sha384-3Sgm1bFlHa+gvzgZCHY6SyQwlKZpsgWl0qwxcwsypsSZQvo1vV1miPkn7n1lU1/L" crossorigin="anonymous"></script>
   <script src="auth-client.js"></script>
   <link rel="stylesheet" href="membership.css" />
 </head>
@@ -96,7 +96,7 @@
       const code = error.payload?.code || error.payload?.error || "";
       if (code === "cooldown") return "每 30 天只能自助换机 1 次，请稍后再试。";
       if (code === "device_status_failed" || code === "unbind_failed" || code === "bind_failed") {
-        return "机器码服务暂时没有完成。请确认本机会员服务已启动后再试。";
+        return "服务暂时不可用，请稍后再试。";
       }
       const message = String(error.message || "");
       if (/[\u4e00-\u9fff]/.test(message)) return message;

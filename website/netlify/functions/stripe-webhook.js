@@ -11,6 +11,7 @@ export async function handler(event) {
     return json(result.status, result.body);
   } catch (error) {
     console.error(`[membership] ${error.message}`);
+    if (error?.statusCode === 503) return json(503, { error: "service_unavailable" });
     return json(500, { error: "webhook_failed" });
   }
 }

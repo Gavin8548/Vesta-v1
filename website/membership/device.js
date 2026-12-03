@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { userFromAuthorization } from "./lib.js";
 
 const OTHER_MESSAGE = "该账号已绑定其他 Mac，请先在原设备解绑或点击下方自助换机解绑";
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const memoryDevices = new Map();
 
 function normalizeMachine(value) {
@@ -114,8 +115,18 @@ export async function handleAdminClearMachine(runtime, secretHeader, payload) {
   const expected = String(runtime.env.MEMBERSHIP_ADMIN_SECRET || "");
   if (!expected) return { status: 503, body: { error: "admin_not_configured" } };
   if (!safeEqual(secretHeader, expected)) return { status: 401, body: { error: "unauthorized" } };
-  let userId = typeof payload?.userId === "string" ? payload.userId : "";
+  const rawUserId = typeof payload?.userId === "string" ? payload.userId.trim() : "";
   const email = typeof payload?.email === "string" ? payload.email.trim().toLowerCase() : "";
+  if (rawUserId && !UUID_PATTERN.test(rawUserId)) {
+    return { status: 400, body: { error: "invalid_user_id" } };
+  }
+  if (email && (email.length > 254 || !email.includes("@"))) {
+    return { status: 400, body: { error: "invalid_email" } };
+  }
+  if (!rawUserId && !email) {
+    return { status: 400, body: { error: "missing_user" } };
+  }
+  let userId = rawUserId.toLowerCase();
   if (!userId && email) userId = await runtime.store.userIdByEmail(email);
   if (!userId) return { status: 404, body: { error: "user_not_found" } };
   if (runtime.storeKind === "memory") {

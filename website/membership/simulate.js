@@ -26,14 +26,14 @@ function event(id, type, object) {
 }
 
 const paidSession = {
-  id: "cs_test_local_1",
+  id: "cs_test_local000001",
   object: "checkout.session",
   payment_status: "paid",
   client_reference_id: userId,
   customer_details: { email },
   customer_email: email,
-  amount_total: 4800,
-  currency: "usd",
+  amount_total: 2999,
+  currency: "aud",
   payment_intent: "pi_test_local_1",
   created: Math.floor(Date.now() / 1000)
 };
@@ -47,7 +47,7 @@ const inbox = await fetch(`${base}/api/notifications`, {
 
 const unmatched = await post(event("evt_test_unmatched_1", "checkout.session.completed", {
   ...paidSession,
-  id: "cs_test_unmatched_1",
+  id: "cs_test_unmatched01",
   client_reference_id: "",
   customer_details: { email: "nobody@example.com" },
   customer_email: "nobody@example.com",
@@ -58,20 +58,20 @@ const refund = await post(event("evt_test_refund_1", "charge.refunded", {
   id: "ch_test_local_1",
   object: "charge",
   payment_intent: "pi_test_local_1",
-  amount: 4800,
-  amount_refunded: 4800,
-  currency: "usd",
+  amount: 2999,
+  amount_refunded: 2999,
+  currency: "aud",
   refunded: true
 }));
 const afterRefund = await fetch(`${base}/api/membership/status?session_id=${paidSession.id}`).then((response) => response.json());
 
 const emailOnly = await post(event("evt_test_email_1", "checkout.session.completed", {
   ...paidSession,
-  id: "cs_test_email_1",
+  id: "cs_test_email000001",
   client_reference_id: "",
   payment_intent: "pi_test_email_1"
 }));
-const restored = await fetch(`${base}/api/membership/status?session_id=cs_test_email_1`).then((response) => response.json());
+const restored = await fetch(`${base}/api/membership/status?session_id=cs_test_email000001`).then((response) => response.json());
 const forged = await fetch(`${base}/api/stripe/webhook`, {
   method: "POST",
   headers: { "content-type": "application/json", "stripe-signature": "t=1,v1=forged" },
